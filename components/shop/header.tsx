@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { CartLink } from "@/components/cart/cart-link";
 
 const NAV = [
     { href: "/products?category=clothing", label: "Clothing" },
@@ -47,13 +48,8 @@ export function Header() {
                     </nav>
 
                     <div className="flex items-center gap-6">
-                        {/* Placeholders: replaced by cart-link.tsx (step 4) and account-link.tsx (step 8) */}
-                        <Link
-                            href="/cart"
-                            className="text-sm text-muted transition-colors hover:text-foreground"
-                        >
-                            Cart
-                        </Link>
+                        <CartLink />
+                        {/* Placeholder: replaced by account-link.tsx (step 8) */}
                         <Link
                             href="/login"
                             className="hidden text-sm text-muted transition-colors hover:text-foreground md:inline"
