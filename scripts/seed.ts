@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { connectDB } from "@/server/lib/db";
 import { ProductModel } from "@/server/modules/products/product.model";
+import { OrderModel } from "@/server/modules/orders/order.model";
 
 function variants(prefix: string, color: string, sizes: string[], stock: number) {
     return sizes.map((size) => ({
@@ -94,6 +95,7 @@ async function main() {
     }
 
     await ProductModel.init(); // build indexes before inserting
+    await OrderModel.deleteMany({});
     await ProductModel.deleteMany({});
     await ProductModel.insertMany(PRODUCTS);
     console.log(`Seeded ${PRODUCTS.length} products into "${dbName}"`);
