@@ -254,3 +254,16 @@ export async function markOrderPaid(input: {
     }>();
     return current?.status === "cancelled" ? "conflict" : "already_processed";
 }
+
+/** Completed orders of one user (paid, shipped, refunded), newest first. */
+export async function listOrdersForUser(userId: string): Promise<OrderDTO[]> {
+    await connectDB();
+    const docs = await OrderModel.find({
+        userId,
+        status: { $in: ["paid", "shipped", "refunded"] },
+    })
+        .sort({ createdAt: -1 })
+        .limit(100)
+        .lean<OrderLean[]>();
+    return docs.map(toOrderDTO);
+}
