@@ -1,0 +1,155 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { SubmitButton } from "@/components/ui/submit-button";
+import type { AdminProductDetail } from "@/server/modules/products/product.admin";
+import {
+    CATEGORIES,
+    STOCK_DELTA_PREFIX,
+    type ProductFormState,
+} from "@/server/modules/products/product.schema";
+import { Field, inputClass } from "./product-fields";
+
+type Props = {
+    product: AdminProductDetail;
+    action: (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
+};
+
+const INITIAL: ProductFormState = {};
+
+export function EditProductForm({ product, action }: Props) {
+    const [state, formAction] = useActionState(action, INITIAL);
+    const v = state.values ?? {};
+    const e = state.fieldErrors ?? {};
+    const edited = Boolean(state.values);
+
+    return (
+        <form action={formAction} className="flex max-w-xl flex-col gap-6">
+            <input type="hidden" name="id" value={product.id} />
+
+            <p className="text-sm text-muted">
+                Slug: <span className="text-foreground">{product.slug}</span> (cannot be changed)
+            </p>
+
+            <Field name="name" label="Name" error={e.name}>
+                <input id="name" name="name" required defaultValue={v.name ?? product.name} className={inputClass} />
+            </Field>
+
+            <Field name="category" label="Category" error={e.category}>
+                <select
+                    id="category"
+                    name="category"
+                    required
+                    defaultValue={v.category ?? product.category}
+                    className={inputClass}
+                >
+                    {CATEGORIES.map((c) => (
+                        <option key={c} value={c}>
+                            {c}
+                        </option>
+                    ))}
+                </select>
+            </Field>
+
+            <Field
+                name="price"
+                label="Price (USD)"
+                error={e.price}
+                hint="Orders already placed keep the price they were bought at."
+            >
+                <input
+                    id="price"
+                    name="price"
+                    required
+                    inputMode="decimal"
+                    defaultValue={v.price ?? (product.priceCents / 100).toFixed(2)}
+                    className={inputClass}
+                />
+            </Field>
+
+            <Field name="description" label="Description" error={e.description}>
+                <textarea
+                    id="description"
+                    name="description"
+                    required
+                    rows={5}
+                    defaultValue={v.description ?? product.description}
+                    className={inputClass}
+                />
+            </Field>
+
+            <Field
+                name="images"
+                label="Image paths"
+                error={e.images}
+                hint="One path per line, for example /products/my-item.jpg."
+            >
+                <textarea
+                    id="images"
+                    name="images"
+                    rows={2}
+                    defaultValue={v.images ?? product.images.join("\n")}
+                    className={inputClass}
+                />
+            </Field>
+
+            <fieldset className="flex flex-col gap-3">
+                <legend className="text-sm">Stock</legend>
+                <p className="text-xs text-muted">
+                    Enter a change such as +5 or -2, not a new total. This stays correct even if a customer buys while
+                    you edit.
+                </p>
+                <ul className="divide-y divide-border border-y border-border">
+                    {product.variants.map((variant) => (
+                        <li key={variant.sku} className="flex items-center justify-between gap-4 py-3 text-sm">
+                            <span>
+                                {variant.size} <span className="text-muted">({variant.color}, {variant.sku})</span>
+                            </span>
+                            <span className="flex items-center gap-3">
+                                <span className="text-muted">now {variant.stock}</span>
+                                <input
+                                    aria-label={`Stock change for ${variant.sku}`}
+                                    name={`${STOCK_DELTA_PREFIX}${variant.sku}`}
+                                    inputMode="numeric"
+                                    placeholder="+0"
+                                    defaultValue={v[`${STOCK_DELTA_PREFIX}${variant.sku}`] ?? ""}
+                                    className="w-20 border border-border bg-surface px-3 py-2 text-right text-sm outline-none focus:border-foreground"
+                                />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+                {e.stock && (
+                    <p role="alert" className="text-xs text-red-700">
+                        {e.stock}
+                    </p>
+                )}
+            </fieldset>
+
+            <label className="flex items-center gap-3 text-sm">
+                <input
+                    type="checkbox"
+                    name="isActive"
+                    defaultChecked={edited ? v.isActive === "on" : product.isActive}
+                />
+                Visible in the store
+            </label>
+
+            {state.error && (
+                <p role="alert" className="text-sm text-red-700">
+                    {state.error}
+                </p>
+            )}
+
+            <div className="flex items-center gap-6">
+                <SubmitButton pendingLabel="Saving…" className="bg-foreground px-8 py-3 text-sm text-background hover:bg-foreground/85 disabled:opacity-60">
+                    Save changes
+                </SubmitButton>
+                <Link href="/admin/products" className="text-sm text-muted hover:text-foreground">
+                    Cancel
+                </Link>
+            </div>
+        </form>
+    );
+}
