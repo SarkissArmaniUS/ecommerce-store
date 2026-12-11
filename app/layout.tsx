@@ -29,7 +29,7 @@ export default function RootLayout({
                                      children,
                                    }: Readonly<{ children: React.ReactNode }>) {
   return (
-      <html lang="en" className={jost.variable}>
+      <html lang="en" className={jost.variable} suppressHydrationWarning>
       <body className="min-h-screen font-sans">{children}</body>
       </html>
   );
