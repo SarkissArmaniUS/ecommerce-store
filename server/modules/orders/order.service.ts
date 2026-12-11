@@ -2,7 +2,9 @@ import mongoose, { type Types } from "mongoose";
 import { connectDB } from "@/server/lib/db";
 import { ProductModel, type ProductDoc } from "@/server/modules/products/product.model";
 import { OrderModel, type OrderDoc } from "./order.model";
-import { canTransition, type OrderStatus } from "./status";
+import { getStripe } from "@/server/lib/stripe";
+import { isObjectIdString } from "@/server/lib/object-id";
+import { ORDER_STATUSES, canTransition, type OrderStatus } from "./status";
 
 // Stripe requires expires_at to be at least 30 minutes ahead; keep a 1 minute buffer.
 export const RESERVATION_MS = 31 * 60 * 1000;
@@ -266,4 +268,98 @@ export async function listOrdersForUser(userId: string): Promise<OrderDTO[]> {
         .limit(100)
         .lean<OrderLean[]>();
     return docs.map(toOrderDTO);
+}
+
+// ---------- admin ----------
+
+/** Newest first, up to 200. */
+export async function listOrdersAdmin(opts: { status?: OrderStatus }): Promise<OrderDTO[]> {
+    await connectDB();
+    const docs = await OrderModel.find(opts.status ? { status: opts.status } : {})
+        .sort({ createdAt: -1 })
+        .limit(200)
+        .lean<OrderLean[]>();
+    return docs.map(toOrderDTO);
+}
+
+/** paid -> shipped. The write is conditional, so it can never ship an unpaid or cancelled order. */
+export async function shipOrder(orderId: string): Promise<boolean> {
+    if (!isObjectIdString(orderId)) return false;
+    await connectDB();
+    const result = await OrderModel.updateOne({ _id: orderId, status: "paid" }, { $set: { status: "shipped" } });
+    return result.modifiedCount === 1;
+}
+
+async function closeCheckoutSession(sessionId: string): Promise<"closed" | "paid" | "failed"> {
+    const stripe = getStripe();
+    try {
+        await stripe.checkout.sessions.expire(sessionId);
+        return "closed";
+    } catch (err) {
+        try {
+            const session = await stripe.checkout.sessions.retrieve(sessionId);
+            if (session.status === "expired") return "closed";
+            if (session.status === "complete") return "paid";
+        } catch {
+            // fall through to "failed"
+        }
+        console.error("could not close checkout session", sessionId, err);
+        return "failed";
+    }
+}
+
+/**
+ * Admin cancels an UNPAID order: the Stripe checkout is closed first, so the customer
+ * cannot pay for an order we are cancelling; then stock is released.
+ * If the session is already paid, nothing is cancelled (the webhook marks it paid).
+ */
+export async function cancelUnpaidOrder(orderId: string): Promise<boolean> {
+    if (!isObjectIdString(orderId)) return false;
+    await connectDB();
+
+    const order = await OrderModel.findById(orderId, { status: 1, stripeSessionId: 1 }).lean<{
+        status: string;
+        stripeSessionId?: string;
+    }>();
+    if (!order || order.status !== "pending") return false;
+
+    if (order.stripeSessionId) {
+        const closed = await closeCheckoutSession(order.stripeSessionId);
+        if (closed !== "closed") return false;
+    }
+    const { cancelled } = await cancelPendingOrder(orderId);
+    return cancelled;
+}
+
+export type OrderStats = {
+    counts: Record<OrderStatus, number>;
+    /** Revenue = paid + shipped, in cents, per currency. */
+    revenueByCurrency: Record<string, number>;
+};
+
+export async function getOrderStats(): Promise<OrderStats> {
+    await connectDB();
+    const rows = await OrderModel.aggregate<{
+        _id: { status: OrderStatus; currency: string };
+        count: number;
+        total: number;
+    }>([
+        {
+            $group: {
+                _id: { status: "$status", currency: "$currency" },
+                count: { $sum: 1 },
+                total: { $sum: "$totalCents" },
+            },
+        },
+    ]);
+
+    const counts = Object.fromEntries(ORDER_STATUSES.map((s) => [s, 0])) as Record<OrderStatus, number>;
+    const revenueByCurrency: Record<string, number> = {};
+    for (const row of rows) {
+        counts[row._id.status] += row.count;
+        if (row._id.status === "paid" || row._id.status === "shipped") {
+            revenueByCurrency[row._id.currency] = (revenueByCurrency[row._id.currency] ?? 0) + row.total;
+        }
+    }
+    return { counts, revenueByCurrency };
 }

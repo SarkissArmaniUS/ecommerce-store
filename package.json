@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "set-images": "tsx --env-file=.env.local scripts/set-images.ts",
-    "make-admin": "tsx scripts/make-admin.ts",
+    "make-admin": "tsx --env-file=.env.local scripts/make-admin.ts",
     "stripe:listen": "stripe listen --project-name atelier --events checkout.session.completed,checkout.session.expired --forward-to localhost:3000/api/webhooks/stripe",
     "test:e2e": "playwright test"
   },
