@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { CartLink } from "@/components/cart/cart-link";
+import { AccountLink } from "@/components/shop/account-link";
 
 const NAV = [
     { href: "/products?category=clothing", label: "Clothing" },
@@ -49,13 +50,7 @@ export function Header() {
 
                     <div className="flex items-center gap-6">
                         <CartLink />
-                        {/* Placeholder: replaced by account-link.tsx (step 8) */}
-                        <Link
-                            href="/login"
-                            className="hidden text-sm text-muted transition-colors hover:text-foreground md:inline"
-                        >
-                            Account
-                        </Link>
+                        <AccountLink className="hidden text-sm text-muted transition-colors hover:text-foreground md:inline" />
                         <button
                             type="button"
                             className="text-sm md:hidden"
@@ -80,7 +75,7 @@ export function Header() {
                             transition={{ duration: 0.18, ease: "easeOut" }}
                         >
                             <nav aria-label="Mobile" className="flex flex-col px-6 py-4">
-                                {[...NAV, { href: "/login", label: "Account" }].map((item) => (
+                                {[...NAV, { href: "/account", label: "Account" }].map((item) => (
                                     <Link
                                         key={item.href}
                                         href={item.href}

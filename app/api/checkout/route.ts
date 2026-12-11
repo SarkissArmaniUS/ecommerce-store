@@ -1,6 +1,8 @@
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_QTY } from "@/components/cart/cart-store";
+import { auth } from "@/server/lib/auth";
 import { OrderError } from "@/server/modules/orders/order.service";
 import { createCheckoutSession } from "@/server/modules/payments/checkout.service";
 
@@ -16,6 +18,17 @@ const bodySchema = z.object({
         .min(1)
         .max(50),
 });
+
+// Guests can check out too: a failed session lookup must never block a purchase.
+async function currentUser(): Promise<{ userId?: string; email?: string }> {
+    try {
+        const session = await auth.api.getSession({ headers: await headers() });
+        return session ? { userId: session.user.id, email: session.user.email } : {};
+    } catch (err) {
+        console.error("session lookup failed, continuing as guest", err);
+        return {};
+    }
+}
 
 export async function POST(req: Request) {
     // TODO step 10: rate limit before anything else.
@@ -43,8 +56,7 @@ export async function POST(req: Request) {
     }
 
     try {
-        // TODO step 8: pass userId/email from the Better Auth session when signed in.
-        const { url } = await createCheckoutSession({ items });
+        const { url } = await createCheckoutSession({ items, ...(await currentUser()) });
         return NextResponse.json({ url });
     } catch (err) {
         if (err instanceof OrderError) {
