@@ -1,5 +1,6 @@
 import mongoose, { type Types } from "mongoose";
 import { connectDB } from "@/server/lib/db";
+import { priceInfo } from "@/server/modules/products/pricing";
 import { ProductModel, type ProductDoc } from "@/server/modules/products/product.model";
 import { OrderModel, type OrderDoc } from "./order.model";
 import { getStripe } from "@/server/lib/stripe";
@@ -134,7 +135,7 @@ export async function createPendingOrder(input: {
                 name: product.name,
                 color: variant.color,
                 size: variant.size,
-                unitPriceCents: product.priceCents,
+                unitPriceCents: priceInfo(product.priceCents, product.sale, new Date()).priceCents,
                 qty,
             });
         }

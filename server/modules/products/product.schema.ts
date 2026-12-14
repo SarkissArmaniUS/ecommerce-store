@@ -1,10 +1,51 @@
 import { z } from "zod";
+import { MAX_SALE_PERCENT, MIN_SALE_PERCENT, type SaleWindow } from "./pricing";
+import { DAY_MS, parseDay } from "@/server/lib/day";
 import { dollarsToCents } from "@/server/lib/money";
 
 export const CATEGORIES = ["clothing", "jewelry"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const categorySchema = z.enum(CATEGORIES);
+
+/** Product types (shirts, trousers, ...) grouped by category. Keys are unique across categories. */
+export const PRODUCT_TYPES = {
+    clothing: {
+        shirts: "Shirts",
+        trousers: "Trousers",
+        blazers: "Blazers",
+        knitwear: "Knitwear",
+        coats: "Coats",
+    },
+    jewelry: {
+        rings: "Rings",
+        earrings: "Earrings",
+        bracelets: "Bracelets",
+        necklaces: "Necklaces",
+    },
+} as const satisfies Record<Category, Record<string, string>>;
+
+export type ProductType = { [C in Category]: keyof (typeof PRODUCT_TYPES)[C] }[Category];
+
+const TYPE_LABELS: Record<string, string> = Object.assign({}, ...Object.values(PRODUCT_TYPES));
+
+export const ALL_PRODUCT_TYPES = Object.keys(TYPE_LABELS) as ProductType[];
+
+export function isProductType(value: unknown): value is ProductType {
+    return typeof value === "string" && Object.hasOwn(TYPE_LABELS, value);
+}
+
+export function typeLabel(type: string): string {
+    return TYPE_LABELS[type] ?? type;
+}
+
+export function categoryOfType(type: ProductType): Category {
+    return CATEGORIES.find((c) => Object.hasOwn(PRODUCT_TYPES[c], type)) ?? CATEGORIES[0];
+}
+
+export function typesOf(category: Category): ProductType[] {
+    return Object.keys(PRODUCT_TYPES[category]) as ProductType[];
+}
 
 /** State returned by admin form actions (keeps what the admin typed when validation fails). */
 export type ProductFormState = {
@@ -21,6 +62,7 @@ export type CreateProductInput = {
     name: string;
     slug: string;
     category: Category;
+    type: ProductType;
     description: string;
     priceCents: number;
     color: string;
@@ -34,10 +76,13 @@ export type EditProductInput = {
     id: string;
     name: string;
     category: Category;
+    type: ProductType;
     description: string;
     priceCents: number;
     images: string[];
     isActive: boolean;
+    /** null removes the sale. */
+    sale: SaleWindow | null;
     stockChanges: Record<string, number>;
 };
 
@@ -122,7 +167,7 @@ const imagesField = z.string().transform((value, ctx) => {
 });
 
 const nameField = z.string().trim().min(2, "Name is too short").max(120, "Name is too long");
-const categoryField = z.enum(CATEGORIES, { error: "Choose a category" });
+const typeField = z.custom<ProductType>(isProductType, "Choose a type");
 const descriptionField = z
     .string()
     .trim()
@@ -137,7 +182,7 @@ const createSchema = z.object({
         .min(1, "Slug is required")
         .max(80, "Slug is too long")
         .regex(SLUG, "Use lowercase letters, numbers and dashes"),
-    category: categoryField,
+    type: typeField,
     description: descriptionField,
     price: priceField,
     color: z.string().trim().min(1, "Color is required").max(40, "Color is too long"),
@@ -163,11 +208,49 @@ const createSchema = z.object({
 const editSchema = z.object({
     id: z.string().regex(/^[a-f0-9]{24}$/i, "Invalid product id"),
     name: nameField,
-    category: categoryField,
+    type: typeField,
     description: descriptionField,
     price: priceField,
     images: imagesField,
 });
+
+/**
+ * Empty percent means "no sale". Dates are whole days in UTC: the sale starts at 00:00 of the first
+ * day and stops after the last day.
+ */
+export function parseSale(
+    percentRaw: string,
+    startRaw: string,
+    endRaw: string,
+): { ok: true; sale: SaleWindow | null } | { ok: false; fieldErrors: Record<string, string> } {
+    const percentText = percentRaw.trim();
+    if (percentText === "") return { ok: true, sale: null };
+
+    const fieldErrors: Record<string, string> = {};
+    const percent = /^\d{1,2}$/.test(percentText) ? Number(percentText) : NaN;
+    if (!(percent >= MIN_SALE_PERCENT && percent <= MAX_SALE_PERCENT)) {
+        fieldErrors.salePercent = `Whole number from ${MIN_SALE_PERCENT} to ${MAX_SALE_PERCENT}`;
+    }
+
+    const startText = startRaw.trim();
+    const endText = endRaw.trim();
+    const start = startText ? parseDay(startText) : undefined;
+    const end = endText ? parseDay(endText) : undefined;
+    if (start === null) fieldErrors.saleStarts = "Use a valid date";
+    if (end === null) fieldErrors.saleEnds = "Use a valid date";
+    if (start && end && end < start) fieldErrors.saleEnds = "The end cannot be before the start";
+
+    if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+
+    return {
+        ok: true,
+        sale: {
+            percent,
+            ...(start ? { startsAt: start } : {}),
+            ...(end ? { endsAt: new Date(end.getTime() + DAY_MS) } : {}),
+        },
+    };
+}
 
 function fieldErrorsOf(error: z.ZodError): Record<string, string> {
     const out: Record<string, string> = {};
@@ -199,7 +282,7 @@ export function parseCreateProductForm(formData: FormData): ParseResult<CreatePr
     const parsed = createSchema.safeParse({
         name,
         slug,
-        category: field(formData, "category"),
+        type: field(formData, "type"),
         description: field(formData, "description"),
         price: field(formData, "price"),
         color: field(formData, "color"),
@@ -213,7 +296,12 @@ export function parseCreateProductForm(formData: FormData): ParseResult<CreatePr
     return {
         ok: true,
         values,
-        data: { ...rest, priceCents: price, isActive: formData.get("isActive") === "on" },
+        data: {
+            ...rest,
+            category: categoryOfType(rest.type),
+            priceCents: price,
+            isActive: formData.get("isActive") === "on",
+        },
     };
 }
 
@@ -223,7 +311,7 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
     const parsed = editSchema.safeParse({
         id: field(formData, "id"),
         name: field(formData, "name"),
-        category: field(formData, "category"),
+        type: field(formData, "type"),
         description: field(formData, "description"),
         price: field(formData, "price"),
         images: field(formData, "images"),
@@ -233,7 +321,10 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
     const stock = parseStockChanges(formData.entries());
     if (!stock.ok) fieldErrors.stock = stock.error;
 
-    if (!parsed.success || !stock.ok) return { ok: false, fieldErrors, values };
+    const sale = parseSale(field(formData, "salePercent"), field(formData, "saleStarts"), field(formData, "saleEnds"));
+    if (!sale.ok) Object.assign(fieldErrors, sale.fieldErrors);
+
+    if (!parsed.success || !stock.ok || !sale.ok) return { ok: false, fieldErrors, values };
 
     const { price, ...rest } = parsed.data;
     return {
@@ -241,8 +332,10 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
         values,
         data: {
             ...rest,
+            category: categoryOfType(rest.type),
             priceCents: price,
             isActive: formData.get("isActive") === "on",
+            sale: sale.sale,
             stockChanges: stock.changes,
         },
     };

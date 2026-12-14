@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { formatPrice } from "@/components/shop/product-card";
+import { PriceTag } from "@/components/shop/price-tag";
 import { ProductGallery } from "@/components/shop/product-gallery";
+import { typeLabel } from "@/server/modules/products/product.schema";
 import { SizeSelector } from "@/components/shop/size-selector";
 import {
     getProductBySlug,
@@ -68,10 +69,17 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
 
             <div className="flex flex-col gap-6">
                 <div>
-                    <p className="text-sm capitalize text-muted">{product.category}</p>
+                    <p className="text-sm capitalize text-muted">
+                        {product.type ? typeLabel(product.type) : product.category}
+                    </p>
                     <h1 className="font-display mt-2 text-4xl">{product.name}</h1>
                     <p className="mt-4 text-xl">
-                        {formatPrice(product.priceCents, product.currency)}
+                        <PriceTag
+                            priceCents={product.priceCents}
+                            compareAtCents={product.compareAtCents}
+                            percentOff={product.percentOff}
+                            currency={product.currency}
+                        />
                     </p>
                 </div>
 

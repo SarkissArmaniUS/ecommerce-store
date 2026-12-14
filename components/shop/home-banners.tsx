@@ -1,0 +1,77 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { BannerDTO } from "@/server/modules/banners/banner.service";
+import { ProductImage } from "./product-image";
+
+const buttonClass =
+    "inline-flex w-fit bg-foreground px-8 py-3 text-sm text-background transition-colors hover:bg-foreground/85";
+
+/** The large banner: text on one side, picture on the other. */
+export function HeroBanner({ banner }: { banner: BannerDTO }) {
+    return (
+        <section className="grid bg-surface md:min-h-[34rem] md:grid-cols-2">
+            <div className="flex flex-col justify-center gap-6 px-6 py-12 md:px-12 lg:px-20">
+                {banner.label && <p className="text-xs uppercase tracking-[0.25em] text-muted">{banner.label}</p>}
+                <h1 className="font-display max-w-xl text-4xl leading-[1.1] md:text-6xl">{banner.title}</h1>
+                {banner.subtitle && <p className="max-w-md text-muted">{banner.subtitle}</p>}
+                <Link href={banner.href} className={buttonClass}>
+                    {banner.ctaLabel}
+                </Link>
+            </div>
+            <div className="relative order-first aspect-[4/5] md:order-none md:aspect-auto">
+                <Image
+                    src={banner.image}
+                    alt=""
+                    fill
+                    priority
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    className="object-cover"
+                />
+            </div>
+        </section>
+    );
+}
+
+/** Row of four on desktop, two by two on a phone. */
+export function BannerPanels({ banners }: { banners: BannerDTO[] }) {
+    if (banners.length === 0) return null;
+    return (
+        <section aria-label="Featured" className="mx-auto max-w-6xl px-6 py-16">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
+                {banners.map((banner) => (
+                    <li key={banner.id}>
+                        <Link href={banner.href} className="group block">
+                            <ProductImage
+                                src={banner.image}
+                                alt=""
+                                sizes="(min-width: 1024px) 25vw, 50vw"
+                            />
+                            <div className="mt-4">
+                                {banner.label && (
+                                    <p className="text-xs uppercase tracking-[0.2em] text-muted">{banner.label}</p>
+                                )}
+                                <h2 className="mt-1 text-sm group-hover:underline">{banner.title}</h2>
+                                {banner.subtitle && <p className="mt-1 text-sm text-muted">{banner.subtitle}</p>}
+                            </div>
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
+
+/** Shown when no banner is live. */
+export function DefaultHero() {
+    return (
+        <section className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-24 md:py-36">
+            <h1 className="font-display max-w-3xl text-4xl leading-[1.1] md:text-6xl">
+                Quiet clothing and jewelry, made to last.
+            </h1>
+            <p className="max-w-md text-muted">Tailoring, knitwear and fine jewelry in a restrained palette.</p>
+            <Link href="/products" className={buttonClass}>
+                Browse the collection
+            </Link>
+        </section>
+    );
+}

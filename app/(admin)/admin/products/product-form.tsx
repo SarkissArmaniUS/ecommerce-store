@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { CATEGORIES, type ProductFormState } from "@/server/modules/products/product.schema";
-import { Field, inputClass } from "./product-fields";
+import type { ProductFormState } from "@/server/modules/products/product.schema";
+import { Field, TypeSelect, inputClass } from "./product-fields";
 
 type Props = {
     action: (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
@@ -32,17 +32,8 @@ export function ProductForm({ action }: Props) {
                 <input id="slug" name="slug" defaultValue={v.slug} className={inputClass} />
             </Field>
 
-            <Field name="category" label="Category" error={e.category}>
-                <select id="category" name="category" required defaultValue={v.category ?? ""} className={inputClass}>
-                    <option value="" disabled>
-                        Choose…
-                    </option>
-                    {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                            {c}
-                        </option>
-                    ))}
-                </select>
+            <Field name="type" label="Type" error={e.type} hint="Decides the category and the filter tabs in the catalog.">
+                <TypeSelect defaultValue={v.type ?? ""} />
             </Field>
 
             <Field name="price" label="Price (USD)" error={e.price} hint="For example 129.00">

@@ -1,9 +1,17 @@
 import mongoose, { type Types } from "mongoose";
 import { connectDB } from "@/server/lib/db";
+import { dayString } from "@/server/lib/day";
 import { isObjectIdString } from "@/server/lib/object-id";
 import { OrderModel } from "@/server/modules/orders/order.model";
 import { ProductModel, type ProductDoc } from "./product.model";
-import type { Category, CreateProductInput, EditProductInput } from "./product.schema";
+import {
+    isProductType,
+    type Category,
+    type CreateProductInput,
+    type EditProductInput,
+    type ProductType,
+} from "./product.schema";
+import { priceInfo } from "./pricing";
 
 export class ProductAdminError extends Error {
     constructor(
@@ -22,7 +30,9 @@ export type AdminProductRow = {
     slug: string;
     name: string;
     category: Category;
+    type?: ProductType;
     priceCents: number;
+    percentOff?: number;
     currency: string;
     isActive: boolean;
     totalStock: number;
@@ -33,11 +43,15 @@ export type AdminProductDetail = {
     slug: string;
     name: string;
     category: Category;
+    type?: ProductType;
     description: string;
     priceCents: number;
     currency: string;
     images: string[];
     isActive: boolean;
+    salePercent: string;
+    saleStarts: string;
+    saleEnds: string;
     variants: { sku: string; color: string; size: string; stock: number }[];
 };
 
@@ -61,7 +75,9 @@ export async function listProductsAdmin(): Promise<AdminProductRow[]> {
         slug: p.slug,
         name: p.name,
         category: p.category as Category,
+        type: isProductType(p.type) ? p.type : undefined,
         priceCents: p.priceCents,
+        percentOff: priceInfo(p.priceCents, p.sale, new Date()).percentOff,
         currency: p.currency,
         isActive: p.isActive,
         totalStock: p.variants.reduce((sum, v) => sum + v.stock, 0),
@@ -83,11 +99,15 @@ export async function getProductForEdit(id: string): Promise<AdminProductDetail 
         slug: p.slug,
         name: p.name,
         category: p.category as Category,
+        type: isProductType(p.type) ? p.type : undefined,
         description: p.description,
         priceCents: p.priceCents,
         currency: p.currency,
         images: p.images,
         isActive: p.isActive,
+        salePercent: p.sale ? String(p.sale.percent) : "",
+        saleStarts: dayString(p.sale?.startsAt),
+        saleEnds: dayString(p.sale?.endsAt, true),
         variants: p.variants.map((v) => ({ sku: v.sku, color: v.color, size: v.size, stock: v.stock })),
     };
 }
@@ -109,6 +129,7 @@ export async function createProduct(input: CreateProductInput): Promise<void> {
             slug: input.slug,
             name: input.name,
             category: input.category,
+            type: input.type,
             description: input.description,
             priceCents: input.priceCents,
             currency: "usd",
@@ -134,9 +155,12 @@ export async function updateProduct(input: EditProductInput): Promise<void> {
         const result = await ProductModel.updateOne(
             { _id: input.id },
             {
+                ...(input.sale ? {} : { $unset: { sale: "" } }),
                 $set: {
+                    ...(input.sale ? { sale: input.sale } : {}),
                     name: input.name,
                     category: input.category,
+                    type: input.type,
                     description: input.description,
                     priceCents: input.priceCents,
                     images: input.images,

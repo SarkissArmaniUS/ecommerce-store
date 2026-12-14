@@ -14,7 +14,7 @@ function form(entries: Record<string, string>): FormData {
 const valid = {
     name: "Wool Coat",
     slug: "",
-    category: "clothing",
+    type: "shirts",
     price: "249.90",
     description: "A warm coat made of wool.",
     color: "Grey",
@@ -46,6 +46,8 @@ describe("parseCreateProductForm", () => {
         if (!r.ok) return;
         expect(r.data).toMatchObject({
             slug: "wool-coat",
+            type: "shirts",
+            category: "clothing",
             priceCents: 24990,
             sizes: ["S", "M", "L"],
             stock: 5,
@@ -65,7 +67,7 @@ describe("parseCreateProductForm", () => {
         ["price", "0", "price"],
         ["price", "abc", "price"],
         ["price", "100000.01", "price"],
-        ["category", "shoes", "category"],
+        ["type", "hats", "type"],
         ["stock", "-1", "stock"],
         ["sizes", "", "sizes"],
         ["images", "https://evil.example/x.jpg", "images"],
@@ -87,5 +89,12 @@ describe("parseCreateProductForm", () => {
     it("rejects more than 12 sizes", () => {
         const sizes = Array.from({ length: 13 }, (_, i) => `S${i}`).join(",");
         expect(parseCreateProductForm(form({ ...valid, sizes })).ok).toBe(false);
+    });
+});
+
+describe("type decides the category", () => {
+    it("derives jewelry from a jewelry type", () => {
+        const r = parseCreateProductForm(form({ ...valid, type: "rings" }));
+        expect(r.ok && r.data.category).toBe("jewelry");
     });
 });

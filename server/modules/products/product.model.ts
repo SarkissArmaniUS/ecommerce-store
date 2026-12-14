@@ -5,7 +5,8 @@ import {
     type InferSchemaType,
     type Model,
 } from "mongoose";
-import { CATEGORIES } from "./product.schema";
+import { MAX_SALE_PERCENT, MIN_SALE_PERCENT } from "./pricing";
+import { ALL_PRODUCT_TYPES, CATEGORIES } from "./product.schema";
 
 const integer = {
     validator: Number.isInteger,
@@ -22,13 +23,25 @@ const variantSchema = new Schema(
     { _id: false },
 );
 
+const saleSchema = new Schema(
+    {
+        percent: { type: Number, required: true, min: MIN_SALE_PERCENT, max: MAX_SALE_PERCENT, validate: integer },
+        startsAt: { type: Date },
+        endsAt: { type: Date }, // exclusive: the sale stops at this moment
+    },
+    { _id: false },
+);
+
 const productSchema = new Schema(
     {
         slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
         name: { type: String, required: true, trim: true },
         category: { type: String, enum: CATEGORIES, required: true, index: true },
+        // Optional in the schema so documents created before types existed still load.
+        type: { type: String, enum: ALL_PRODUCT_TYPES, index: true },
         description: { type: String, required: true, trim: true },
         priceCents: { type: Number, required: true, min: 0, validate: integer },
+        sale: { type: saleSchema, required: false },
         currency: { type: String, default: "usd", lowercase: true, trim: true },
         images: { type: [String], default: [] },
         variants: { type: [variantSchema], default: [] },

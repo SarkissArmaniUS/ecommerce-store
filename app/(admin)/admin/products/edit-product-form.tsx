@@ -4,12 +4,8 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { AdminProductDetail } from "@/server/modules/products/product.admin";
-import {
-    CATEGORIES,
-    STOCK_DELTA_PREFIX,
-    type ProductFormState,
-} from "@/server/modules/products/product.schema";
-import { Field, inputClass } from "./product-fields";
+import { STOCK_DELTA_PREFIX, type ProductFormState } from "@/server/modules/products/product.schema";
+import { Field, TypeSelect, inputClass } from "./product-fields";
 
 type Props = {
     product: AdminProductDetail;
@@ -36,20 +32,8 @@ export function EditProductForm({ product, action }: Props) {
                 <input id="name" name="name" required defaultValue={v.name ?? product.name} className={inputClass} />
             </Field>
 
-            <Field name="category" label="Category" error={e.category}>
-                <select
-                    id="category"
-                    name="category"
-                    required
-                    defaultValue={v.category ?? product.category}
-                    className={inputClass}
-                >
-                    {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                            {c}
-                        </option>
-                    ))}
-                </select>
+            <Field name="type" label="Type" error={e.type}>
+                <TypeSelect defaultValue={v.type ?? product.type ?? ""} />
             </Field>
 
             <Field
@@ -93,6 +77,43 @@ export function EditProductForm({ product, action }: Props) {
                     className={inputClass}
                 />
             </Field>
+
+            <fieldset className="flex flex-col gap-4">
+                <legend className="text-sm">Sale</legend>
+                <p className="text-xs text-muted">
+                    Leave the percentage empty for no sale. Dates are optional and count in UTC: the sale starts at the
+                    beginning of the first day and ends after the last day.
+                </p>
+                <Field name="salePercent" label="Discount, %" error={e.salePercent} hint="From 1 to 90">
+                    <input
+                        id="salePercent"
+                        name="salePercent"
+                        inputMode="numeric"
+                        defaultValue={v.salePercent ?? product.salePercent}
+                        className={inputClass}
+                    />
+                </Field>
+                <div className="grid grid-cols-2 gap-4">
+                    <Field name="saleStarts" label="First day (optional)" error={e.saleStarts}>
+                        <input
+                            id="saleStarts"
+                            name="saleStarts"
+                            type="date"
+                            defaultValue={v.saleStarts ?? product.saleStarts}
+                            className={inputClass}
+                        />
+                    </Field>
+                    <Field name="saleEnds" label="Last day (optional)" error={e.saleEnds}>
+                        <input
+                            id="saleEnds"
+                            name="saleEnds"
+                            type="date"
+                            defaultValue={v.saleEnds ?? product.saleEnds}
+                            className={inputClass}
+                        />
+                    </Field>
+                </div>
+            </fieldset>
 
             <fieldset className="flex flex-col gap-3">
                 <legend className="text-sm">Stock</legend>
