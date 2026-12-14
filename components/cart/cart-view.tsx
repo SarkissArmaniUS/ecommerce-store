@@ -6,9 +6,11 @@ import { formatPrice } from "@/components/shop/product-card";
 import { ProductImage } from "@/components/shop/product-image";
 import { cartStore, MAX_QTY } from "./cart-store";
 import { useCart } from "./use-cart";
+import { usePriceSync } from "./use-price-sync";
 
 export function CartView() {
     const { items, subtotalCents, ready } = useCart();
+    const { notice, dismiss } = usePriceSync(items, ready);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -55,6 +57,31 @@ export function CartView() {
     }
 
     return (
+        <>
+        {notice && (
+            <div role="status" className="mt-10 border border-border bg-surface p-4 text-sm">
+                {notice.changes.length > 0 && (
+                    <>
+                        <p>Some prices changed since you added these items:</p>
+                        <ul className="mt-2 list-disc pl-5 text-muted">
+                            {notice.changes.map((c) => (
+                                <li key={c.sku}>
+                                    {c.name}: {formatPrice(c.fromCents, c.currency)} → {formatPrice(c.toCents, c.currency)}
+                                </li>
+                            ))}
+                        </ul>
+                    </>
+                )}
+                {notice.unavailable.length > 0 && (
+                    <p className={notice.changes.length > 0 ? "mt-3" : ""}>
+                        No longer available: {notice.unavailable.join(", ")}. Remove them before checkout.
+                    </p>
+                )}
+                <button type="button" onClick={dismiss} className="mt-3 text-muted hover:text-foreground hover:underline">
+                    Dismiss
+                </button>
+            </div>
+        )}
         <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_20rem]">
             <ul className="divide-y divide-border border-y border-border">
                 {items.map((item) => (
@@ -138,5 +165,6 @@ export function CartView() {
                 )}
             </aside>
         </div>
+        </>
     );
 }

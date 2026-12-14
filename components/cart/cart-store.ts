@@ -102,6 +102,15 @@ export const cartStore = {
         );
     },
 
+    /** Replaces the displayed price of items; the server stays the source of truth at checkout. */
+    updatePrices(prices: Record<string, number>) {
+        write(
+            cartStore
+                .getSnapshot()
+                .map((i) => (i.sku in prices ? { ...i, priceCents: prices[i.sku] } : i)),
+        );
+    },
+
     remove(sku: string) {
         write(cartStore.getSnapshot().filter((i) => i.sku !== sku));
     },

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatPrice } from "@/components/shop/product-card";
+import { DeleteButton } from "@/components/ui/delete-button";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { requireAdmin } from "@/server/lib/require-admin";
+import { typeLabel } from "@/server/modules/products/product.schema";
 import { listProductsAdmin } from "@/server/modules/products/product.admin";
 import { deleteProductAction, setProductActiveAction } from "./actions";
-import { DeleteProductButton } from "./delete-product-button";
 
 export const metadata: Metadata = { title: "Products" };
 
@@ -57,7 +58,7 @@ export default async function AdminProductsPage(props: PageProps<"/admin/product
                         <thead>
                             <tr className="border-b border-border text-muted">
                                 <th className="py-3 pr-4 font-normal">Name</th>
-                                <th className="py-3 pr-4 font-normal">Category</th>
+                                <th className="py-3 pr-4 font-normal">Type</th>
                                 <th className="py-3 pr-4 font-normal">Price</th>
                                 <th className="py-3 pr-4 font-normal">Stock</th>
                                 <th className="py-3 pr-4 font-normal">Status</th>
@@ -68,8 +69,11 @@ export default async function AdminProductsPage(props: PageProps<"/admin/product
                             {products.map((p) => (
                                 <tr key={p.id} className="border-b border-border">
                                     <td className="py-4 pr-4">{p.name}</td>
-                                    <td className="py-4 pr-4">{p.category}</td>
-                                    <td className="py-4 pr-4">{formatPrice(p.priceCents, p.currency)}</td>
+                                    <td className="py-4 pr-4">{p.type ? typeLabel(p.type) : p.category}</td>
+                                    <td className="py-4 pr-4">
+                                        {formatPrice(p.priceCents, p.currency)}
+                                        {p.percentOff ? <span className="ml-2 text-xs">−{p.percentOff}% sale</span> : null}
+                                    </td>
                                     <td className="py-4 pr-4">{p.totalStock}</td>
                                     <td className="py-4 pr-4">{p.isActive ? "Visible" : "Hidden"}</td>
                                     <td className="py-4">
@@ -87,7 +91,7 @@ export default async function AdminProductsPage(props: PageProps<"/admin/product
                                                     {p.isActive ? "Hide" : "Show"}
                                                 </SubmitButton>
                                             </form>
-                                            <DeleteProductButton id={p.id} name={p.name} action={deleteProductAction} />
+                                            <DeleteButton id={p.id} name={p.name} action={deleteProductAction} />
                                         </div>
                                     </td>
                                 </tr>

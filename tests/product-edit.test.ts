@@ -15,7 +15,7 @@ function form(entries: Record<string, string>): FormData {
 const valid = {
     id: ID,
     name: "Wool Coat",
-    category: "clothing",
+    type: "coats",
     price: "249.90",
     description: "A warm coat made of wool.",
     images: "/products/wool-coat.jpg",
@@ -41,6 +41,8 @@ describe("parseEditProductForm", () => {
         expect(r.ok).toBe(true);
         if (!r.ok) return;
         expect(r.data.priceCents).toBe(24990);
+        expect(r.data.type).toBe("coats");
+        expect(r.data.category).toBe("clothing");
         expect(r.data.stockChanges).toEqual({ "COAT-S": 3 });
     });
 

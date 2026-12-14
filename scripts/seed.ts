@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/server/lib/db";
 import { ProductModel } from "@/server/modules/products/product.model";
 import { OrderModel } from "@/server/modules/orders/order.model";
+import { BannerModel } from "@/server/modules/banners/banner.model";
 
 function variants(prefix: string, color: string, sizes: string[], stock: number) {
     return sizes.map((size) => ({
@@ -14,33 +15,98 @@ function variants(prefix: string, color: string, sizes: string[], stock: number)
 
 const CLOTHING_SIZES = ["S", "M", "L", "XL"];
 
+const HAS_PHOTOS = new Set([
+    "structured-wool-blazer",
+    "poplin-dress-shirt",
+    "pleated-wool-trousers",
+    "merino-crewneck-sweater",
+]);
+
+const BANNERS = [
+    {
+        title: "The tailoring edit",
+        label: "New season",
+        subtitle: "Wool blazers and pleated trousers, cut for a quiet silhouette.",
+        image: "/products/structured-wool-blazer.jpg",
+        ctaLabel: "Shop blazers",
+        href: "/products?type=blazers",
+        priority: 90,
+    },
+    {
+        title: "Poplin shirts",
+        label: "Essentials",
+        image: "/products/poplin-dress-shirt.jpg",
+        ctaLabel: "Shop now",
+        href: "/products?type=shirts",
+        priority: 50,
+    },
+    {
+        title: "Pleated trousers",
+        label: "Tailoring",
+        image: "/products/pleated-wool-trousers.jpg",
+        ctaLabel: "Shop now",
+        href: "/products?type=trousers",
+        priority: 40,
+    },
+    {
+        title: "Merino knitwear",
+        label: "Most popular",
+        image: "/products/merino-crewneck-sweater-2.jpg",
+        ctaLabel: "Shop now",
+        href: "/products?type=knitwear",
+        priority: 30,
+    },
+    {
+        title: "Sale",
+        label: "Limited time",
+        image: "/products/pleated-wool-trousers-2.jpg",
+        ctaLabel: "Shop now",
+        href: "/products?sale=1",
+        priority: 20,
+    },
+].map((b) => ({ ...b, isActive: true }));
+
 const PRODUCTS = [
     {
         slug: "structured-wool-blazer",
+        type: "blazers",
         name: "Structured Wool Blazer",
         category: "clothing",
         description: "A tailored single-breasted blazer in fine virgin wool with a soft, unpadded shoulder.",
         priceCents: 129000,
-        variants: variants("BLZ", "Charcoal", CLOTHING_SIZES, 5),
+        variants: variants("BLZ", "Taupe", CLOTHING_SIZES, 5),
     },
     {
-        slug: "silk-crewneck-shirt",
-        name: "Silk Crewneck Shirt",
+        slug: "poplin-dress-shirt",
+        type: "shirts",
+        name: "Poplin Dress Shirt",
         category: "clothing",
-        description: "A fluid crewneck shirt in washed silk, cut for an easy, draped fit.",
+        description: "A crisp long-sleeve shirt in fine cotton poplin with a concealed placket and a soft point collar.",
         priceCents: 48000,
-        variants: variants("SLK", "Ivory", CLOTHING_SIZES, 8),
+        sale: { percent: 20 }, // demo sale so the Sale tab and banner have something to show
+        variants: variants("SHT", "Ivory", CLOTHING_SIZES, 8),
     },
     {
-        slug: "wide-leg-wool-trousers",
-        name: "Wide-Leg Wool Trousers",
+        slug: "pleated-wool-trousers",
+        type: "trousers",
+        name: "Pleated Wool Trousers",
         category: "clothing",
-        description: "High-waisted trousers with a single pleat and a clean, wide leg.",
+        description: "High-waisted trousers with a single pleat and a clean, straight leg.",
         priceCents: 59000,
         variants: variants("TRS", "Graphite", CLOTHING_SIZES, 6),
     },
     {
+        slug: "merino-crewneck-sweater",
+        type: "knitwear",
+        name: "Merino Crewneck Sweater",
+        category: "clothing",
+        description: "A fine-gauge crewneck sweater in extra-fine merino wool with ribbed trims.",
+        priceCents: 36000,
+        variants: variants("SWT", "Dove Grey", CLOTHING_SIZES, 7),
+    },
+    {
         slug: "cashmere-overcoat",
+        type: "coats",
         name: "Cashmere Overcoat",
         category: "clothing",
         description: "A long, relaxed overcoat in double-faced cashmere with concealed buttons.",
@@ -49,6 +115,7 @@ const PRODUCTS = [
     },
     {
         slug: "gold-signet-ring",
+        type: "rings",
         name: "Gold Signet Ring",
         category: "jewelry",
         description: "A polished signet ring in 18k recycled gold, hallmarked and made to order.",
@@ -57,6 +124,7 @@ const PRODUCTS = [
     },
     {
         slug: "pearl-drop-earrings",
+        type: "earrings",
         name: "Pearl Drop Earrings",
         category: "jewelry",
         description: "Freshwater pearls on slim sterling silver hooks.",
@@ -65,6 +133,7 @@ const PRODUCTS = [
     },
     {
         slug: "sterling-chain-bracelet",
+        type: "bracelets",
         name: "Sterling Chain Bracelet",
         category: "jewelry",
         description: "A fine curb-chain bracelet in sterling silver with a hidden clasp.",
@@ -73,13 +142,20 @@ const PRODUCTS = [
     },
     {
         slug: "diamond-pendant-necklace",
+        type: "necklaces",
         name: "Diamond Pendant Necklace",
         category: "jewelry",
         description: "A single 0.30 ct diamond set in white gold on a delicate chain.",
         priceCents: 215000,
         variants: variants("NCK", "White Gold", ["One size"], 2),
     },
-].map((p) => ({ ...p, currency: "usd", images: [], isActive: true }));
+].map((p) => ({
+    ...p,
+    currency: "usd",
+    images: [],
+    // Products without photos stay hidden; show them in the admin panel once photos exist.
+    isActive: HAS_PHOTOS.has(p.slug),
+}));
 
 async function main() {
     if (process.env.NODE_ENV === "production") {
@@ -98,7 +174,9 @@ async function main() {
     await OrderModel.deleteMany({});
     await ProductModel.deleteMany({});
     await ProductModel.insertMany(PRODUCTS);
-    console.log(`Seeded ${PRODUCTS.length} products into "${dbName}"`);
+    await BannerModel.deleteMany({});
+    await BannerModel.insertMany(BANNERS);
+    console.log(`Seeded ${PRODUCTS.length} products and ${BANNERS.length} banners into "${dbName}"`);
 }
 
 main()

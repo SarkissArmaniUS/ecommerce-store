@@ -8,7 +8,7 @@ type Props = {
     action: (formData: FormData) => Promise<void>;
 };
 
-export function DeleteProductButton({ id, name, action }: Props) {
+export function DeleteButton({ id, name, action }: Props) {
     return (
         <form
             action={action}

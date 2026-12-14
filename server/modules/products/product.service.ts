@@ -2,7 +2,8 @@ import { cache } from "react";
 import type { Types } from "mongoose";
 import { connectDB } from "@/server/lib/db";
 import { ProductModel, type ProductDoc } from "./product.model";
-import type { Category } from "./product.schema";
+import { priceInfo } from "./pricing";
+import { isProductType, type Category, type ProductType } from "./product.schema";
 
 export type ProductVariantDTO = {
     sku: string;
@@ -16,8 +17,13 @@ export type ProductDTO = {
     slug: string;
     name: string;
     category: Category;
+    type?: ProductType;
     description: string;
+    /** Current price in cents: already reduced while a sale is running. */
     priceCents: number;
+    /** Regular price, present only during a sale. */
+    compareAtCents?: number;
+    percentOff?: number;
     currency: string;
     images: string[];
     variants: ProductVariantDTO[];
@@ -33,13 +39,15 @@ function toDTO(doc: ProductLean): ProductDTO {
         size: v.size,
         inStock: v.stock > 0,
     }));
+    const price = priceInfo(doc.priceCents, doc.sale, new Date());
     return {
         id: doc._id.toString(),
         slug: doc.slug,
         name: doc.name,
         category: doc.category as Category,
+        type: isProductType(doc.type) ? doc.type : undefined,
         description: doc.description,
-        priceCents: doc.priceCents,
+        ...price,
         currency: doc.currency,
         images: doc.images,
         variants,
@@ -66,3 +74,24 @@ export const getProductBySlug = cache(
         return doc ? toDTO(doc) : null;
     },
 );
+
+export type CurrentPrice = { priceCents: number; currency: string; available: boolean };
+
+/** Live prices for cart items. Not cached: the cart must see sales start and end. */
+export async function getCurrentPrices(skus: string[]): Promise<Record<string, CurrentPrice>> {
+    await connectDB();
+    const wanted = new Set(skus);
+    const docs = await ProductModel.find({ isActive: true, "variants.sku": { $in: skus } }).lean<ProductLean[]>();
+    const now = new Date();
+
+    const prices: Record<string, CurrentPrice> = {};
+    for (const doc of docs) {
+        const { priceCents } = priceInfo(doc.priceCents, doc.sale, now);
+        for (const variant of doc.variants) {
+            if (wanted.has(variant.sku)) {
+                prices[variant.sku] = { priceCents, currency: doc.currency, available: variant.stock > 0 };
+            }
+        }
+    }
+    return prices;
+}

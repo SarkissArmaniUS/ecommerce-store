@@ -1,29 +1,24 @@
-import type { ReactNode } from "react";
+import { CATEGORIES, PRODUCT_TYPES } from "@/server/modules/products/product.schema";
 
-export const inputClass =
-    "w-full border border-border bg-surface px-4 py-3 text-sm outline-none focus:border-foreground";
+export { Field, inputClass } from "@/components/ui/field";
+import { inputClass } from "@/components/ui/field";
 
-type FieldProps = {
-    name: string;
-    label: string;
-    error?: string;
-    hint?: string;
-    children: ReactNode;
-};
-
-export function Field({ name, label, error, hint, children }: FieldProps) {
+/** One select for the type; the category follows from the type on the server. */
+export function TypeSelect({ defaultValue }: { defaultValue: string }) {
     return (
-        <div className="flex flex-col gap-2">
-            <label htmlFor={name} className="text-sm">
-                {label}
-            </label>
-            {children}
-            {hint && !error && <p className="text-xs text-muted">{hint}</p>}
-            {error && (
-                <p role="alert" className="text-xs text-red-700">
-                    {error}
-                </p>
-            )}
-        </div>
+        <select id="type" name="type" required defaultValue={defaultValue} className={inputClass}>
+            <option value="" disabled>
+                Choose…
+            </option>
+            {CATEGORIES.map((category) => (
+                <optgroup key={category} label={category}>
+                    {Object.entries(PRODUCT_TYPES[category]).map(([value, label]) => (
+                        <option key={value} value={value}>
+                            {label}
+                        </option>
+                    ))}
+                </optgroup>
+            ))}
+        </select>
     );
 }
