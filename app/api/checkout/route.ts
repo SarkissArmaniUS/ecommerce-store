@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { MAX_QTY } from "@/components/cart/cart-store";
 import { auth } from "@/server/lib/auth";
+import { clientIp, rateLimit } from "@/server/lib/rate-limit";
 import { OrderError } from "@/server/modules/orders/order.service";
 import { createCheckoutSession } from "@/server/modules/payments/checkout.service";
 
@@ -31,7 +32,14 @@ async function currentUser(): Promise<{ userId?: string; email?: string }> {
 }
 
 export async function POST(req: Request) {
-    // TODO step 10: rate limit before anything else.
+    // Each checkout reserves stock and creates a Stripe session, so limit it before anything else.
+    const limited = await rateLimit("checkout", clientIp(await headers()), { limit: 10, windowSeconds: 60 });
+    if (!limited.ok) {
+        return NextResponse.json(
+            { error: "Too many requests. Please try again in a minute." },
+            { status: 429, headers: { "Retry-After": String(limited.retryAfter) } },
+        );
+    }
 
     let json: unknown;
     try {
