@@ -1,19 +1,21 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart } from "./use-cart";
 
 export function CartLink() {
+    const t = useTranslations("Header");
     const { count } = useCart();
 
     return (
         <Link
             href="/cart"
-            aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
+            aria-label={count > 0 ? t("cartWithCount", { count }) : t("cart")}
             className="inline-flex items-center text-sm text-muted transition-colors hover:text-foreground"
         >
-            Cart
+            {t("cart")}
             <AnimatePresence mode="popLayout" initial={false}>
                 {count > 0 && (
                     <motion.span

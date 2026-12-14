@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ProductDTO } from "@/server/modules/products/product.service";
 import { PriceTag } from "./price-tag";
 import { ProductImage } from "./product-image";

@@ -1,6 +1,9 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
-export function Footer() {
+export async function Footer() {
+    const t = await getTranslations();
+
     return (
         <footer className="bg-inverse text-inverse-foreground">
             <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-14 md:flex-row md:justify-between">
@@ -9,18 +12,18 @@ export function Footer() {
                         Atelier
                     </p>
                     <p className="mt-4 text-sm text-inverse-foreground/60">
-                        Considered clothing and fine jewelry.
+                        {t("Footer.tagline")}
                     </p>
                 </div>
-                <nav aria-label="Footer" className="flex flex-col gap-3 text-sm">
+                <nav aria-label={t("Footer.nav")} className="flex flex-col gap-3 text-sm">
                     <Link href="/products?category=clothing" className="hover:underline">
-                        Clothing
+                        {t("Header.clothing")}
                     </Link>
                     <Link href="/products?category=jewelry" className="hover:underline">
-                        Jewelry
+                        {t("Header.jewelry")}
                     </Link>
                     <Link href="/products" className="hover:underline">
-                        All products
+                        {t("Header.allProducts")}
                     </Link>
                 </nav>
             </div>

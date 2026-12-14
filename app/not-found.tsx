@@ -1,19 +1,24 @@
-import Link from "next/link";
+import "./globals.css";
 
-export default function NotFound() {
+// Only reached for addresses outside every language (for example /xx/page).
+// Localized 404 pages live in app/[locale]/not-found.tsx.
+export default function RootNotFound() {
     return (
-        <main className="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center gap-6 px-6">
-            <p className="text-sm text-muted">404</p>
-            <h1 className="font-display text-4xl md:text-5xl">Page not found</h1>
-            <p className="text-muted">
-                The page you are looking for does not exist or has been moved.
-            </p>
-            <Link
-                href="/"
-                className="inline-flex bg-foreground px-8 py-3 text-sm text-background transition-colors hover:bg-foreground/85"
-            >
-                Back to the store
-            </Link>
-        </main>
+        <html lang="en">
+            <body className="min-h-screen font-sans">
+                <main className="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center gap-6 px-6">
+                    <p className="text-sm text-muted">404</p>
+                    <h1 className="text-4xl md:text-5xl">Page not found</h1>
+                    {/* A plain anchor: this page has no language context for the localized Link. */}
+                    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+                    <a
+                        href="/"
+                        className="inline-flex bg-foreground px-8 py-3 text-sm text-background transition-colors hover:bg-foreground/85"
+                    >
+                        Back to the store
+                    </a>
+                </main>
+            </body>
+        </html>
     );
 }

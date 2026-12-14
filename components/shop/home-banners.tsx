@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { BannerDTO } from "@/server/modules/banners/banner.service";
 import { ProductImage } from "./product-image";
 
@@ -62,15 +63,17 @@ export function BannerPanels({ banners }: { banners: BannerDTO[] }) {
 }
 
 /** Shown when no banner is live. */
-export function DefaultHero() {
+export async function DefaultHero() {
+    const t = await getTranslations("Home");
+
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-24 md:py-36">
             <h1 className="font-display max-w-3xl text-4xl leading-[1.1] md:text-6xl">
-                Quiet clothing and jewelry, made to last.
+                {t("defaultTitle")}
             </h1>
-            <p className="max-w-md text-muted">Tailoring, knitwear and fine jewelry in a restrained palette.</p>
+            <p className="max-w-md text-muted">{t("defaultText")}</p>
             <Link href="/products" className={buttonClass}>
-                Browse the collection
+                {t("browse")}
             </Link>
         </section>
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { formatPrice } from "@/components/shop/product-card";
 import { ProductImage } from "@/components/shop/product-image";

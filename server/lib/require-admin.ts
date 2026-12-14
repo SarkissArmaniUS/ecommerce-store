@@ -1,5 +1,7 @@
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { auth } from "./auth";
 
 /**
@@ -9,7 +11,9 @@ import { auth } from "./auth";
  */
 export async function requireAdmin() {
     const session = await auth.api.getSession({ headers: await headers() });
-    if (!session) redirect(`/login?next=${encodeURIComponent("/admin")}`);
+    if (!session) {
+        redirect({ href: { pathname: "/login", query: { next: "/admin" } }, locale: await getLocale() });
+    }
     if (session.user.role !== "admin") notFound();
     return session;
 }

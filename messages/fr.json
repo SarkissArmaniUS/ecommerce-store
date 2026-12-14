@@ -1,0 +1,44 @@
+{
+  "Meta": {
+    "description": "Vêtements raffinés et bijoux fins."
+  },
+  "Header": {
+    "clothing": "Vêtements",
+    "jewelry": "Bijoux",
+    "allProducts": "Tous les produits",
+    "account": "Compte",
+    "signIn": "Se connecter",
+    "cart": "Panier",
+    "cartWithCount": "Panier, {count, plural, one {# article} other {# articles}}",
+    "menu": "Menu",
+    "close": "Fermer",
+    "mainNav": "Principale",
+    "mobileNav": "Mobile"
+  },
+  "Footer": {
+    "tagline": "Vêtements raffinés et bijoux fins.",
+    "nav": "Pied de page"
+  },
+  "Home": {
+    "defaultTitle": "Des vêtements et des bijoux discrets, faits pour durer.",
+    "defaultText": "Tailleur, maille et bijoux fins dans une palette sobre.",
+    "browse": "Découvrir la collection"
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "text": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "back": "Retour à la boutique"
+  },
+  "Error": {
+    "title": "Une erreur est survenue",
+    "text": "Une erreur inattendue s'est produite. Veuillez réessayer.",
+    "reference": "Référence : {digest}",
+    "retry": "Réessayer"
+  },
+  "Language": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch"
+  }
+}

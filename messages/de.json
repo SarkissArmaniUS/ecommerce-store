@@ -1,0 +1,44 @@
+{
+  "Meta": {
+    "description": "Ausgewählte Kleidung und feiner Schmuck."
+  },
+  "Header": {
+    "clothing": "Kleidung",
+    "jewelry": "Schmuck",
+    "allProducts": "Alle Produkte",
+    "account": "Konto",
+    "signIn": "Anmelden",
+    "cart": "Warenkorb",
+    "cartWithCount": "Warenkorb, {count, plural, one {# Artikel} other {# Artikel}}",
+    "menu": "Menü",
+    "close": "Schließen",
+    "mainNav": "Hauptnavigation",
+    "mobileNav": "Mobile Navigation"
+  },
+  "Footer": {
+    "tagline": "Ausgewählte Kleidung und feiner Schmuck.",
+    "nav": "Fußzeile"
+  },
+  "Home": {
+    "defaultTitle": "Zurückhaltende Kleidung und Schmuck, gemacht für die Ewigkeit.",
+    "defaultText": "Schneiderkunst, Strick und feiner Schmuck in gedeckten Farben.",
+    "browse": "Kollektion entdecken"
+  },
+  "NotFound": {
+    "title": "Seite nicht gefunden",
+    "text": "Die gesuchte Seite existiert nicht oder wurde verschoben.",
+    "back": "Zurück zum Shop"
+  },
+  "Error": {
+    "title": "Etwas ist schiefgelaufen",
+    "text": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
+    "reference": "Referenz: {digest}",
+    "retry": "Erneut versuchen"
+  },
+  "Language": {
+    "label": "Sprache",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch"
+  }
+}
