@@ -16,6 +16,9 @@ export const auth = betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
     // `client` enables transactions (Atlas is a replica set).
     database: mongodbAdapter(client.db(), { client }),
+    // Default storage is per-instance memory, useless on serverless; keep counters in the database.
+    // Better Auth already applies stricter built-in limits to sign-in and sign-up.
+    rateLimit: { enabled: true, storage: "database", window: 60, max: 60 },
     emailAndPassword: {
         enabled: true,
         minPasswordLength: 8,

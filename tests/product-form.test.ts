@@ -28,8 +28,8 @@ describe("slugify", () => {
     it("lowercases, strips accents and symbols", () => {
         expect(slugify("  Café Ring #1!  ")).toBe("cafe-ring-1");
     });
-    it("returns empty string for non-latin input", () => {
-        expect(slugify("Пальто")).toBe("");
+    it("returns empty string for non-Latin input", () => {
+        expect(slugify("コート")).toBe("");
     });
 });
 
