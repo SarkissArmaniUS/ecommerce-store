@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { formatPrice } from "@/components/shop/product-card";
-import { ProductImage } from "@/components/shop/product-image";
+import { ProductGallery } from "@/components/shop/product-gallery";
 import { SizeSelector } from "@/components/shop/size-selector";
 import {
     getProductBySlug,
@@ -64,12 +64,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
 
     return (
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-12 md:grid-cols-2">
-            <ProductImage
-                src={product.images[0]}
-                alt={product.name}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                priority
-            />
+            <ProductGallery images={product.images} name={product.name} />
 
             <div className="flex flex-col gap-6">
                 <div>
