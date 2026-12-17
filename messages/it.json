@@ -1,0 +1,45 @@
+{
+  "Meta": {
+    "description": "Abbigliamento e gioielli raffinati."
+  },
+  "Header": {
+    "clothing": "Abbigliamento",
+    "jewelry": "Gioielli",
+    "allProducts": "Tutti i prodotti",
+    "account": "Account",
+    "signIn": "Accedi",
+    "cart": "Carrello",
+    "cartWithCount": "Carrello, {count, plural, one {# articolo} other {# articoli}}",
+    "menu": "Menu",
+    "close": "Chiudi",
+    "mainNav": "Navigazione principale",
+    "mobileNav": "Navigazione mobile"
+  },
+  "Footer": {
+    "tagline": "Abbigliamento e gioielli raffinati.",
+    "nav": "Piè di pagina"
+  },
+  "Home": {
+    "defaultTitle": "Abiti e gioielli sobri, pensati per durare.",
+    "defaultText": "Sartoria, maglieria e gioielli raffinati in una palette sobria.",
+    "browse": "Scopri la collezione"
+  },
+  "NotFound": {
+    "title": "Pagina non trovata",
+    "text": "La pagina che cerchi non esiste o è stata spostata.",
+    "back": "Torna al negozio"
+  },
+  "Error": {
+    "title": "Qualcosa è andato storto",
+    "text": "Si è verificato un errore imprevisto. Riprova.",
+    "reference": "Riferimento: {digest}",
+    "retry": "Riprova"
+  },
+  "Language": {
+    "label": "Lingua",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch",
+    "it": "Italiano"
+  }
+}
