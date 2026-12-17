@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { useLocale } from "next-intl";
 import { useState, type FormEvent } from "react";
+import { getPathname, useRouter } from "@/i18n/navigation";
 import { authClient } from "./auth-client";
 
 type Props = {
@@ -17,6 +18,7 @@ const inputClass =
 
 export function AuthForm({ mode, next, googleEnabled }: Props) {
     const router = useRouter();
+    const locale = useLocale();
     const [error, setError] = useState<string | null>(null);
     const [pending, setPending] = useState(false);
     const isRegister = mode === "register";
@@ -54,7 +56,7 @@ export function AuthForm({ mode, next, googleEnabled }: Props) {
         setError(null);
         setPending(true);
         try {
-            const result = await authClient.signIn.social({ provider: "google", callbackURL: next });
+            const result = await authClient.signIn.social({ provider: "google", callbackURL: getPathname({ href: next, locale }) });
             if (result.error) {
                 setError(result.error.message ?? "Google sign-in failed. Please try again.");
                 setPending(false);

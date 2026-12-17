@@ -10,7 +10,7 @@ A full-stack e-commerce store for a fictional clothing and jewelry brand, built 
 ## Features
 
 **Storefront**
-- Home page with a configurable hero and four promo panels (see "Sale prices and banners" below)
+- Home page with a configurable hero and four promo panels (see "Banners" below)
 - Catalog with filters by category, product type, size, color and sale. Filter options are derived from the products in the database, so new products appear automatically
 - Product page with a thumbnail gallery, full-screen zoom, size selection and stock awareness
 - Sale prices with an optional start and end date; the cart re-checks prices and shows a notice when they changed

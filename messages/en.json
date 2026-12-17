@@ -1,0 +1,44 @@
+{
+  "Meta": {
+    "description": "Considered clothing and fine jewelry."
+  },
+  "Header": {
+    "clothing": "Clothing",
+    "jewelry": "Jewelry",
+    "allProducts": "All products",
+    "account": "Account",
+    "signIn": "Sign in",
+    "cart": "Cart",
+    "cartWithCount": "Cart, {count, plural, one {# item} other {# items}}",
+    "menu": "Menu",
+    "close": "Close",
+    "mainNav": "Main",
+    "mobileNav": "Mobile"
+  },
+  "Footer": {
+    "tagline": "Considered clothing and fine jewelry.",
+    "nav": "Footer"
+  },
+  "Home": {
+    "defaultTitle": "Quiet clothing and jewelry, made to last.",
+    "defaultText": "Tailoring, knitwear and fine jewelry in a restrained palette.",
+    "browse": "Browse the collection"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist or has been moved.",
+    "back": "Back to the store"
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "text": "An unexpected error occurred. Please try again.",
+    "reference": "Reference: {digest}",
+    "retry": "Try again"
+  },
+  "Language": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français",
+    "de": "Deutsch"
+  }
+}

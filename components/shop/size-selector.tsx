@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useState } from "react";
 import { cartStore } from "@/components/cart/cart-store";
 import type { ProductDTO } from "@/server/modules/products/product.service";

@@ -1,19 +1,22 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { Suspense, useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { CartLink } from "@/components/cart/cart-link";
 import { AccountLink } from "@/components/shop/account-link";
-
-const NAV = [
-    { href: "/products?category=clothing", label: "Clothing" },
-    { href: "/products?category=jewelry", label: "Jewelry" },
-    { href: "/products", label: "All products" },
-];
+import { LanguageSwitcher } from "@/components/shop/language-switcher";
 
 export function Header() {
+    const t = useTranslations("Header");
     const [open, setOpen] = useState(false);
+
+    const nav = [
+        { href: "/products?category=clothing", label: t("clothing") },
+        { href: "/products?category=jewelry", label: t("jewelry") },
+        { href: "/products", label: t("allProducts") },
+    ];
 
     useEffect(() => {
         if (!open) return;
@@ -36,8 +39,8 @@ export function Header() {
                         Atelier
                     </Link>
 
-                    <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
-                        {NAV.map((item) => (
+                    <nav aria-label={t("mainNav")} className="hidden items-center gap-8 md:flex">
+                        {nav.map((item) => (
                             <Link
                                 key={item.href}
                                 href={item.href}
@@ -49,6 +52,9 @@ export function Header() {
                     </nav>
 
                     <div className="flex items-center gap-6">
+                        <Suspense fallback={null}>
+                            <LanguageSwitcher className="hidden md:flex" />
+                        </Suspense>
                         <CartLink />
                         <AccountLink className="hidden text-sm text-muted transition-colors hover:text-foreground md:inline" />
                         <button
@@ -58,7 +64,7 @@ export function Header() {
                             aria-controls="mobile-menu"
                             onClick={() => setOpen((v) => !v)}
                         >
-                            {open ? "Close" : "Menu"}
+                            {open ? t("close") : t("menu")}
                         </button>
                     </div>
                 </div>
@@ -74,8 +80,8 @@ export function Header() {
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.18, ease: "easeOut" }}
                         >
-                            <nav aria-label="Mobile" className="flex flex-col px-6 py-4">
-                                {[...NAV, { href: "/account", label: "Account" }].map((item) => (
+                            <nav aria-label={t("mobileNav")} className="flex flex-col px-6 py-4">
+                                {[...nav, { href: "/account", label: t("account") }].map((item) => (
                                     <Link
                                         key={item.href}
                                         href={item.href}
@@ -86,6 +92,11 @@ export function Header() {
                                     </Link>
                                 ))}
                             </nav>
+                            <div className="px-6 pb-5">
+                                <Suspense fallback={null}>
+                                    <LanguageSwitcher />
+                                </Suspense>
+                            </div>
                         </motion.div>
                     )}
                 </AnimatePresence>
