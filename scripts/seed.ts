@@ -48,7 +48,7 @@ const BANNERS = [
     {
         title: "Pleated trousers",
         label: "Tailoring",
-        image: "/products/pleated-wool-trousers.jpg",
+        image: "/banners/panel-trousers-model.jpg",
         ctaLabel: "Shop now",
         href: "/products?type=trousers",
         priority: 40,
@@ -64,7 +64,7 @@ const BANNERS = [
     {
         title: "Sale",
         label: "Limited time",
-        image: "/products/pleated-wool-trousers-2.jpg",
+        image: "/banners/panel-sale-model.jpg",
         ctaLabel: "Shop now",
         href: "/products?sale=1",
         priority: 20,
