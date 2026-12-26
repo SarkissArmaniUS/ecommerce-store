@@ -17,11 +17,7 @@ type PriceResponse = {
     prices?: Record<string, { priceCents: number; currency: string; available: boolean }>;
 };
 
-/**
- * Asks the server for the current price of every cart item once the cart is shown.
- * Changed prices are written back to the cart and reported, so the total the customer sees
- * matches what Stripe will charge.
- */
+/** Refreshes cart prices from the server and reports changes. */
 export function usePriceSync(items: CartItem[], ready: boolean) {
     const [notice, setNotice] = useState<PriceNotice | null>(null);
     const skuKey = items.map((i) => i.sku).sort().join(",");

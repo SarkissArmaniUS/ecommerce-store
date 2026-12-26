@@ -20,7 +20,7 @@ export const PANEL_SLOTS = 4;
 /** How long one set of panels stays before the next banner takes a slot. */
 export const ROTATION_WINDOW_MS = 60 * 60 * 1000;
 
-// Small seeded generator: the same seed always gives the same order, on every server and in every cache.
+// Seeded generator: the same seed gives the same order everywhere.
 function mulberry32(seed: number): () => number {
     let a = seed >>> 0;
     return () => {
@@ -42,12 +42,7 @@ function shuffled<T>(items: T[], seed: number): T[] {
     return result;
 }
 
-/**
- * `live` must already be sorted by priority, highest first.
- * The first banner is the hero and never rotates. The rest fill the panels; when there are more
- * than the slots, a window of consecutive banners (in a random order that changes every full cycle)
- * moves one step per time window, so every banner gets its turn.
- */
+/** `live` is sorted by priority. The first banner is the hero; the rest rotate through the panels. */
 export function pickHomeLayout<T extends { id: string }>(
     live: T[],
     now: Date,

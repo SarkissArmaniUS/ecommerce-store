@@ -145,10 +145,7 @@ export async function createProduct(input: CreateProductInput): Promise<void> {
     }
 }
 
-/**
- * One transaction: fields and stock deltas succeed or fail together.
- * Slug and SKUs are never changed. A negative delta cannot push stock below zero.
- */
+/** One transaction for fields and stock deltas. Slug and SKUs never change. */
 export async function updateProduct(input: EditProductInput): Promise<void> {
     await connectDB();
     await mongoose.connection.transaction(async (session) => {

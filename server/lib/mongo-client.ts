@@ -1,7 +1,6 @@
 import { MongoClient } from "mongodb";
 
-// Separate from Mongoose: Better Auth's adapter needs a native MongoClient.
-// Cached on globalThis so hot reload and serverless reuse one client.
+// Native client for Better Auth, cached on globalThis.
 const g = globalThis as typeof globalThis & { _mongoClient?: MongoClient };
 
 export function getMongoClient(): MongoClient {

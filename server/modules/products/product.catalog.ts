@@ -9,8 +9,7 @@ import {
 } from "./product.schema";
 import type { ProductDTO } from "./product.service";
 
-// Pure functions: the catalog page loads the active products once and narrows them here.
-// Fine for a small catalog; move to database queries if it grows to thousands of products.
+// Pure filters over the active products (fine for a small catalog).
 
 export type CatalogQuery = {
     category?: Category;

@@ -4,10 +4,7 @@ import {
     markOrderPaid,
 } from "@/server/modules/orders/order.service";
 
-/**
- * Throws only on infrastructure errors (DB down, etc.): the route then answers 500
- * and Stripe retries. Business outcomes (replay, mismatch, unknown order) never throw.
- */
+/** Throws only on infrastructure errors, so Stripe retries. Business outcomes never throw. */
 export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
     switch (event.type) {
         case "checkout.session.completed": {

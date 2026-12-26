@@ -5,10 +5,8 @@ const withNextIntl = createNextIntlPlugin();
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// Report-Only first: the browser logs violations in the console but blocks nothing.
-// Switch the header name to "Content-Security-Policy" once the console stays clean.
-// 'unsafe-inline' is needed for Next's inline bootstrap scripts without per-request nonces;
-// 'unsafe-eval' only in development (React debugging).
+// Report-Only: violations are logged, nothing is blocked. Enforce once the console is clean.
+// 'unsafe-inline' is needed for Next's inline scripts; 'unsafe-eval' only in development.
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,

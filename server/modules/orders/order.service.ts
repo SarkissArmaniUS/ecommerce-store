@@ -309,11 +309,7 @@ async function closeCheckoutSession(sessionId: string): Promise<"closed" | "paid
     }
 }
 
-/**
- * Admin cancels an UNPAID order: the Stripe checkout is closed first, so the customer
- * cannot pay for an order we are cancelling; then stock is released.
- * If the session is already paid, nothing is cancelled (the webhook marks it paid).
- */
+/** Cancels an unpaid order: closes the Stripe session first, then releases stock. */
 export async function cancelUnpaidOrder(orderId: string): Promise<boolean> {
     if (!isObjectIdString(orderId)) return false;
     await connectDB();

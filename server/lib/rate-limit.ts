@@ -1,8 +1,6 @@
 import { getMongoClient } from "./mongo-client";
 
-// Fixed-window counter in MongoDB. One document per (scope, client, window);
-// a TTL index deletes old windows. Serverless instances share no memory,
-// so the counter has to live in the database.
+// Fixed-window counter in MongoDB (serverless instances share no memory).
 
 type CounterDoc = { _id: string; count: number; expiresAt: Date };
 
@@ -26,10 +24,7 @@ export function windowStart(nowMs: number, windowMs: number): number {
     return Math.floor(nowMs / windowMs) * windowMs;
 }
 
-/**
- * Client address. On Vercel the platform sets x-real-ip / x-forwarded-for itself,
- * so a client cannot choose them. Outside Vercel these headers can be spoofed.
- */
+/** Client address from proxy headers (trustworthy on Vercel only). */
 export function clientIp(h: Pick<Headers, "get">): string {
     const real = h.get("x-real-ip")?.trim();
     if (real) return real.slice(0, 64);
@@ -41,10 +36,7 @@ function isDuplicateKey(err: unknown): boolean {
     return typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
 }
 
-/**
- * Counts one request. Fails OPEN: if the database is unavailable, the request is allowed
- * (and logged), because blocking every purchase is worse than briefly having no limit.
- */
+/** Counts one request. Fails open if the database is unavailable. */
 export async function rateLimit(
     scope: string,
     ip: string,

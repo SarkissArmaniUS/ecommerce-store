@@ -116,10 +116,7 @@ export function parseSizes(input: string): string[] {
     return sizes;
 }
 
-/**
- * Stock edits are DELTAS ("+5", "-2"), never overwrites: a delta stays correct even if
- * a customer reserved stock while the admin was typing. Fields are named "delta:<SKU>".
- */
+/** Stock edits are deltas ("+5", "-2"), never overwrites. Fields are named "delta:<SKU>". */
 export function parseStockChanges(
     entries: Iterable<[string, FormDataEntryValue]>,
 ): { ok: true; changes: Record<string, number> } | { ok: false; error: string } {
@@ -214,10 +211,7 @@ const editSchema = z.object({
     images: imagesField,
 });
 
-/**
- * Empty percent means "no sale". Dates are whole days in UTC: the sale starts at 00:00 of the first
- * day and stops after the last day.
- */
+/** Empty percent means no sale. Dates are whole UTC days. */
 export function parseSale(
     percentRaw: string,
     startRaw: string,
