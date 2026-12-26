@@ -30,33 +30,19 @@ export function Header() {
     return (
         <MotionConfig reducedMotion="user">
             <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-                    <Link
-                        href="/"
-                        className="text-lg font-medium uppercase tracking-[0.25em]"
-                        onClick={() => setOpen(false)}
-                    >
-                        Atelier
-                    </Link>
-
-                    <nav aria-label={t("mainNav")} className="hidden items-center gap-8 md:flex">
-                        {nav.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className="text-sm text-muted transition-colors hover:text-foreground"
-                            >
-                                {item.label}
-                            </Link>
-                        ))}
-                    </nav>
-
-                    <div className="flex items-center gap-6">
-                        <Suspense fallback={null}>
-                            <LanguageSwitcher className="hidden md:flex" />
-                        </Suspense>
-                        <CartLink />
-                        <AccountLink className="hidden text-sm text-muted transition-colors hover:text-foreground md:inline" />
+                <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-6">
+                    <div className="flex items-center justify-start">
+                        <nav aria-label={t("mainNav")} className="hidden items-center gap-8 md:flex">
+                            {nav.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    className="text-sm text-muted transition-colors hover:text-foreground"
+                                >
+                                    {item.label}
+                                </Link>
+                            ))}
+                        </nav>
                         <button
                             type="button"
                             className="text-sm md:hidden"
@@ -66,6 +52,22 @@ export function Header() {
                         >
                             {open ? t("close") : t("menu")}
                         </button>
+                    </div>
+
+                    <Link
+                        href="/"
+                        className="text-lg font-medium uppercase tracking-[0.25em]"
+                        onClick={() => setOpen(false)}
+                    >
+                        Atelier
+                    </Link>
+
+                    <div className="flex items-center justify-end gap-6">
+                        <Suspense fallback={null}>
+                            <LanguageSwitcher className="hidden md:flex" />
+                        </Suspense>
+                        <CartLink />
+                        <AccountLink className="hidden text-sm text-muted transition-colors hover:text-foreground md:inline" />
                     </div>
                 </div>
 
