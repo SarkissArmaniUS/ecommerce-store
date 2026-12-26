@@ -32,7 +32,7 @@ const BANNERS = [
         title: "The tailoring edit",
         label: "New season",
         subtitle: "Wool blazers and pleated trousers, cut for a quiet silhouette.",
-        image: "/products/structured-wool-blazer.jpg",
+        image: "/banners/hero-tailoring.jpg",
         ctaLabel: "Shop blazers",
         href: "/products?type=blazers",
         priority: 90,
@@ -40,7 +40,7 @@ const BANNERS = [
     {
         title: "Poplin shirts",
         label: "Essentials",
-        image: "/products/poplin-dress-shirt.jpg",
+        image: "/banners/panel-shirt-model.jpg",
         ctaLabel: "Shop now",
         href: "/products?type=shirts",
         priority: 50,
@@ -64,7 +64,7 @@ const BANNERS = [
     {
         title: "Sale",
         label: "Limited time",
-        image: "/banners/panel-sale-model.jpg",
+        image: "/banners/panel-sale-flatlay.jpg",
         ctaLabel: "Shop now",
         href: "/products?sale=1",
         priority: 20,

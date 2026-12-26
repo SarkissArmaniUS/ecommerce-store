@@ -19,14 +19,15 @@ export function HeroBanner({ banner }: { banner: BannerDTO }) {
                     {banner.ctaLabel}
                 </Link>
             </div>
-            <div className="relative order-first aspect-[4/5] md:order-none md:aspect-auto">
+            {/* The mask fades the picture into the page background: on its left edge (desktop) or bottom edge (phone). */}
+            <div className="relative order-first aspect-[4/5] [mask-image:linear-gradient(to_bottom,black_75%,transparent)] md:order-none md:aspect-auto md:[mask-image:linear-gradient(to_right,transparent,black_35%)]">
                 <Image
                     src={banner.image}
                     alt=""
                     fill
                     priority
                     sizes="(min-width: 768px) 50vw, 100vw"
-                    className="object-cover"
+                    className="object-cover object-[90%_center]"
                 />
             </div>
         </section>
