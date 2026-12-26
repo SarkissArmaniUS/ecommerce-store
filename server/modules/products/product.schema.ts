@@ -65,7 +65,11 @@ export type CreateProductInput = {
     type: ProductType;
     description: string;
     priceCents: number;
+    composition: string;
+    fabricNotes: string;
     color: string;
+    /** "" means no swatch. */
+    colorHex: string;
     sizes: string[];
     stock: number;
     images: string[];
@@ -79,6 +83,10 @@ export type EditProductInput = {
     type: ProductType;
     description: string;
     priceCents: number;
+    composition: string;
+    fabricNotes: string;
+    /** Swatch per color name; "" removes it. */
+    colorHexes: Record<string, string>;
     images: string[];
     isActive: boolean;
     /** null removes the sale. */
@@ -90,6 +98,8 @@ const MAX_PRICE_CENTS = 10_000_000; // $100,000
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const IMAGE_PATH = /^\/products\/[a-z0-9][a-z0-9._-]*\.(?:jpg|jpeg|png|webp|avif)$/i;
 export const STOCK_DELTA_PREFIX = "delta:";
+export const COLOR_HEX_PREFIX = "hex:";
+const HEX = /^#[0-9a-f]{6}$/i;
 
 export function slugify(input: string): string {
     return input
@@ -171,6 +181,10 @@ const descriptionField = z
     .min(10, "Description is too short")
     .max(2000, "Description is too long");
 
+const compositionField = z.string().trim().max(120, "Composition is too long (120 characters max)");
+const fabricNotesField = z.string().trim().max(600, "Fabric notes are too long (600 characters max)");
+const hexField = z.string().trim().refine((v) => v === "" || HEX.test(v), "Use a color like #8b7d6b");
+
 const createSchema = z.object({
     name: nameField,
     slug: z
@@ -182,6 +196,9 @@ const createSchema = z.object({
     type: typeField,
     description: descriptionField,
     price: priceField,
+    composition: compositionField,
+    fabricNotes: fabricNotesField,
+    colorHex: hexField,
     color: z.string().trim().min(1, "Color is required").max(40, "Color is too long"),
     sizes: z.string().transform((value, ctx) => {
         const sizes = parseSizes(value);
@@ -208,8 +225,25 @@ const editSchema = z.object({
     type: typeField,
     description: descriptionField,
     price: priceField,
+    composition: compositionField,
+    fabricNotes: fabricNotesField,
     images: imagesField,
 });
+
+/** Swatches arrive as "hex:<color name>" fields. */
+export function parseColorHexes(
+    entries: Iterable<[string, FormDataEntryValue]>,
+): { ok: true; hexes: Record<string, string> } | { ok: false; error: string } {
+    const hexes: Record<string, string> = {};
+    for (const [key, value] of entries) {
+        if (!key.startsWith(COLOR_HEX_PREFIX) || typeof value !== "string") continue;
+        const color = key.slice(COLOR_HEX_PREFIX.length);
+        const hex = value.trim();
+        if (hex !== "" && !HEX.test(hex)) return { ok: false, error: `${color}: use a color like #8b7d6b` };
+        hexes[color] = hex;
+    }
+    return { ok: true, hexes };
+}
 
 /** Empty percent means no sale. Dates are whole UTC days. */
 export function parseSale(
@@ -279,6 +313,9 @@ export function parseCreateProductForm(formData: FormData): ParseResult<CreatePr
         type: field(formData, "type"),
         description: field(formData, "description"),
         price: field(formData, "price"),
+        composition: field(formData, "composition"),
+        fabricNotes: field(formData, "fabricNotes"),
+        colorHex: field(formData, "colorHex"),
         color: field(formData, "color"),
         sizes: field(formData, "sizes"),
         stock: field(formData, "stock"),
@@ -308,9 +345,14 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
         type: field(formData, "type"),
         description: field(formData, "description"),
         price: field(formData, "price"),
+        composition: field(formData, "composition"),
+        fabricNotes: field(formData, "fabricNotes"),
         images: field(formData, "images"),
     });
     const fieldErrors = parsed.success ? {} : fieldErrorsOf(parsed.error);
+
+    const hexes = parseColorHexes(formData.entries());
+    if (!hexes.ok) fieldErrors.colors = hexes.error;
 
     const stock = parseStockChanges(formData.entries());
     if (!stock.ok) fieldErrors.stock = stock.error;
@@ -318,7 +360,7 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
     const sale = parseSale(field(formData, "salePercent"), field(formData, "saleStarts"), field(formData, "saleEnds"));
     if (!sale.ok) Object.assign(fieldErrors, sale.fieldErrors);
 
-    if (!parsed.success || !stock.ok || !sale.ok) return { ok: false, fieldErrors, values };
+    if (!parsed.success || !stock.ok || !sale.ok || !hexes.ok) return { ok: false, fieldErrors, values };
 
     const { price, ...rest } = parsed.data;
     return {
@@ -330,6 +372,7 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
             priceCents: price,
             isActive: formData.get("isActive") === "on",
             sale: sale.sale,
+            colorHexes: hexes.hexes,
             stockChanges: stock.changes,
         },
     };

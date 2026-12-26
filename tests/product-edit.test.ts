@@ -60,3 +60,19 @@ describe("parseEditProductForm", () => {
         }
     });
 });
+
+describe("parseEditProductForm: swatches", () => {
+    it("collects hex values per color and allows clearing", () => {
+        const r = parseEditProductForm(form({ ...valid, "hex:Dove Grey": "#b4b5b6", "hex:Ivory": "" }));
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        expect(r.data.colorHexes).toEqual({ "Dove Grey": "#b4b5b6", Ivory: "" });
+    });
+
+    it("rejects an invalid hex value", () => {
+        const r = parseEditProductForm(form({ ...valid, "hex:Ivory": "ivory" }));
+        expect(r.ok).toBe(false);
+        if (r.ok) return;
+        expect(r.fieldErrors.colors).toContain("Ivory");
+    });
+});

@@ -98,3 +98,33 @@ describe("type decides the category", () => {
         expect(r.ok && r.data.category).toBe("jewelry");
     });
 });
+
+describe("parseCreateProductForm: material and swatch", () => {
+    it("accepts optional composition, fabric notes and a hex color", () => {
+        const r = parseCreateProductForm(
+            form({ ...valid, composition: "100% wool", fabricNotes: "Soft twill.", colorHex: "#8b7d6b" }),
+        );
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        expect(r.data.composition).toBe("100% wool");
+        expect(r.data.colorHex).toBe("#8b7d6b");
+    });
+
+    it("treats the new fields as optional", () => {
+        const r = parseCreateProductForm(form(valid));
+        expect(r.ok).toBe(true);
+        if (!r.ok) return;
+        expect(r.data.composition).toBe("");
+        expect(r.data.colorHex).toBe("");
+    });
+
+    it.each(["red", "#fff", "8b7d6b", "#8b7d6bff", "#gggggg"])("rejects hex %j", (colorHex) => {
+        const r = parseCreateProductForm(form({ ...valid, colorHex }));
+        expect(r.ok).toBe(false);
+    });
+
+    it("rejects too long text", () => {
+        expect(parseCreateProductForm(form({ ...valid, composition: "x".repeat(121) })).ok).toBe(false);
+        expect(parseCreateProductForm(form({ ...valid, fabricNotes: "x".repeat(601) })).ok).toBe(false);
+    });
+});

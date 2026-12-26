@@ -8,6 +8,7 @@ import { isProductType, type Category, type ProductType } from "./product.schema
 export type ProductVariantDTO = {
     sku: string;
     color: string;
+    colorHex?: string;
     size: string;
     inStock: boolean; // exact stock numbers are not exposed publicly
 };
@@ -19,6 +20,8 @@ export type ProductDTO = {
     category: Category;
     type?: ProductType;
     description: string;
+    composition?: string;
+    fabricNotes?: string;
     /** Current price in cents: already reduced while a sale is running. */
     priceCents: number;
     /** Regular price, present only during a sale. */
@@ -36,6 +39,7 @@ function toDTO(doc: ProductLean): ProductDTO {
     const variants = doc.variants.map((v) => ({
         sku: v.sku,
         color: v.color,
+        colorHex: v.colorHex || undefined,
         size: v.size,
         inStock: v.stock > 0,
     }));
@@ -47,6 +51,8 @@ function toDTO(doc: ProductLean): ProductDTO {
         category: doc.category as Category,
         type: isProductType(doc.type) ? doc.type : undefined,
         description: doc.description,
+        composition: doc.composition || undefined,
+        fabricNotes: doc.fabricNotes || undefined,
         ...price,
         currency: doc.currency,
         images: doc.images,

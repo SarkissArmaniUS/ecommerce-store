@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PriceTag } from "@/components/shop/price-tag";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { typeLabel } from "@/server/modules/products/product.schema";
@@ -48,6 +48,7 @@ export default async function ProductPage(props: PageProps<"/[locale]/products/[
     const { slug, locale: rawLocale } = await props.params;
     const locale = parseLocale(rawLocale);
     setRequestLocale(locale);
+    const t = await getTranslations("Product");
     const product = await getProductBySlug(slug);
     if (!product) notFound();
 
@@ -57,6 +58,8 @@ export default async function ProductPage(props: PageProps<"/[locale]/products/[
         name: product.name,
         description: product.description,
         image: product.images,
+        ...(product.composition ? { material: product.composition } : {}),
+        ...(product.variants[0]?.color ? { color: product.variants[0].color } : {}),
         offers: {
             "@type": "Offer",
             price: (product.priceCents / 100).toFixed(2),
@@ -90,6 +93,14 @@ export default async function ProductPage(props: PageProps<"/[locale]/products/[
                 <p className="max-w-prose text-muted">{product.description}</p>
 
                 <SizeSelector product={product} />
+
+                {(product.composition || product.fabricNotes) && (
+                    <section className="border-t border-border pt-6">
+                        <h2 className="text-xs uppercase tracking-[0.2em] text-muted">{t("material")}</h2>
+                        {product.composition && <p className="mt-3">{product.composition}</p>}
+                        {product.fabricNotes && <p className="mt-2 max-w-prose text-muted">{product.fabricNotes}</p>}
+                    </section>
+                )}
             </div>
 
             <script

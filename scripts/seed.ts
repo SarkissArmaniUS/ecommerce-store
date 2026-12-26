@@ -4,10 +4,72 @@ import { ProductModel } from "@/server/modules/products/product.model";
 import { OrderModel } from "@/server/modules/orders/order.model";
 import { BannerModel } from "@/server/modules/banners/banner.model";
 
+// Swatch colors shown on the product page.
+const COLOR_HEX: Record<string, string> = {
+    Taupe: "#8b7d6b",
+    Ivory: "#f1ece1",
+    Graphite: "#3a3b3d",
+    "Dove Grey": "#b4b5b6",
+    Stone: "#bdb5a6",
+    Gold: "#c9a24a",
+    Silver: "#c4c7cc",
+    Pearl: "#f4efe6",
+    "White Gold": "#e3e1dc",
+};
+
+// Material and fabric notes per product.
+const DETAILS: Record<string, { composition: string; fabricNotes: string }> = {
+    "structured-wool-blazer": {
+        composition: "100% virgin wool, cupro lining",
+        fabricNotes: "A lightweight twill with a dry, soft hand. Half-canvassed for a shape that moves with you.",
+    },
+    "poplin-dress-shirt": {
+        composition: "100% long-staple cotton",
+        fabricNotes: "Tightly woven poplin that stays crisp through the day. Mother-of-pearl buttons.",
+    },
+    "pleated-wool-trousers": {
+        composition: "98% virgin wool, 2% elastane",
+        fabricNotes: "A fluid wool crepe with a little stretch. It drapes cleanly and resists creasing.",
+    },
+    "merino-crewneck-sweater": {
+        composition: "100% extra-fine merino wool",
+        fabricNotes: "Fine-gauge knit, soft against the skin and naturally temperature regulating.",
+    },
+    "cashmere-overcoat": {
+        composition: "100% cashmere, double-faced",
+        fabricNotes: "Two layers of cashmere joined without a lining, light but warm.",
+    },
+    "gold-signet-ring": {
+        composition: "18k recycled yellow gold",
+        fabricNotes: "Polished by hand and hallmarked. The flat face is ready for engraving.",
+    },
+    "silver-band-ring": {
+        composition: "925 sterling silver",
+        fabricNotes: "A softly domed band with a high polish that wears in gently over time.",
+    },
+    "twisted-gold-ring": {
+        composition: "18k recycled yellow gold",
+        fabricNotes: "A twisted rope texture, cast and finished by hand.",
+    },
+    "pearl-drop-earrings": {
+        composition: "Freshwater pearls, 18k gold hooks",
+        fabricNotes: "Each pearl is selected for its lustre, so no two pairs are identical.",
+    },
+    "sterling-chain-bracelet": {
+        composition: "925 sterling silver",
+        fabricNotes: "A fine cable chain with a lobster clasp, strong enough for everyday wear.",
+    },
+    "diamond-pendant-necklace": {
+        composition: "18k white gold, 0.30 ct diamond",
+        fabricNotes: "A single bezel-set diamond on a fine chain.",
+    },
+};
+
 function variants(prefix: string, color: string, sizes: string[], stock: number) {
     return sizes.map((size) => ({
         sku: `${prefix}-${color.slice(0, 3).toUpperCase()}-${size.replace(/\s/g, "").toUpperCase()}`,
         color,
+        ...(COLOR_HEX[color] ? { colorHex: COLOR_HEX[color] } : {}),
         size,
         stock,
     }));
@@ -174,6 +236,7 @@ const PRODUCTS = [
     },
 ].map((p) => ({
     ...p,
+    ...DETAILS[p.slug],
     currency: "usd",
     images: [],
     // Products without photos stay hidden; show them in the admin panel once photos exist.
