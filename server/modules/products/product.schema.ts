@@ -2,6 +2,10 @@ import { z } from "zod";
 import { MAX_SALE_PERCENT, MIN_SALE_PERCENT, type SaleWindow } from "./pricing";
 import { DAY_MS, parseDay } from "@/server/lib/day";
 import { dollarsToCents } from "@/server/lib/money";
+import { parseTranslations, type TextTranslations } from "@/server/lib/translations";
+
+export const PRODUCT_TEXT_LIMITS = { name: 120, description: 2000, composition: 120, fabricNotes: 600 } as const;
+export type ProductTranslations = TextTranslations<keyof typeof PRODUCT_TEXT_LIMITS>;
 
 export const CATEGORIES = ["clothing", "jewelry"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -70,6 +74,7 @@ export type CreateProductInput = {
     color: string;
     /** "" means no swatch. */
     colorHex: string;
+    translations: ProductTranslations;
     sizes: string[];
     stock: number;
     images: string[];
@@ -87,6 +92,7 @@ export type EditProductInput = {
     fabricNotes: string;
     /** Swatch per color name; "" removes it. */
     colorHexes: Record<string, string>;
+    translations: ProductTranslations;
     images: string[];
     isActive: boolean;
     /** null removes the sale. */
@@ -321,7 +327,14 @@ export function parseCreateProductForm(formData: FormData): ParseResult<CreatePr
         stock: field(formData, "stock"),
         images: field(formData, "images"),
     });
-    if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsOf(parsed.error), values };
+    const text = parseTranslations(formData, PRODUCT_TEXT_LIMITS);
+    if (!parsed.success || !text.ok) {
+        return {
+            ok: false,
+            fieldErrors: { ...(parsed.success ? {} : fieldErrorsOf(parsed.error)), ...(text.ok ? {} : text.errors) },
+            values,
+        };
+    }
 
     const { price, ...rest } = parsed.data;
     return {
@@ -331,6 +344,7 @@ export function parseCreateProductForm(formData: FormData): ParseResult<CreatePr
             ...rest,
             category: categoryOfType(rest.type),
             priceCents: price,
+            translations: text.translations,
             isActive: formData.get("isActive") === "on",
         },
     };
@@ -354,13 +368,16 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
     const hexes = parseColorHexes(formData.entries());
     if (!hexes.ok) fieldErrors.colors = hexes.error;
 
+    const text = parseTranslations(formData, PRODUCT_TEXT_LIMITS);
+    if (!text.ok) Object.assign(fieldErrors, text.errors);
+
     const stock = parseStockChanges(formData.entries());
     if (!stock.ok) fieldErrors.stock = stock.error;
 
     const sale = parseSale(field(formData, "salePercent"), field(formData, "saleStarts"), field(formData, "saleEnds"));
     if (!sale.ok) Object.assign(fieldErrors, sale.fieldErrors);
 
-    if (!parsed.success || !stock.ok || !sale.ok || !hexes.ok) return { ok: false, fieldErrors, values };
+    if (!parsed.success || !stock.ok || !sale.ok || !hexes.ok || !text.ok) return { ok: false, fieldErrors, values };
 
     const { price, ...rest } = parsed.data;
     return {
@@ -373,6 +390,7 @@ export function parseEditProductForm(formData: FormData): ParseResult<EditProduc
             isActive: formData.get("isActive") === "on",
             sale: sale.sale,
             colorHexes: hexes.hexes,
+            translations: text.translations,
             stockChanges: stock.changes,
         },
     };

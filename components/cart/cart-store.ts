@@ -111,6 +111,11 @@ export const cartStore = {
         );
     },
 
+    /** Replaces the displayed name of items, for example after a language switch. */
+    updateNames(names: Record<string, string>) {
+        write(cartStore.getSnapshot().map((i) => (i.sku in names ? { ...i, name: names[i.sku] } : i)));
+    },
+
     remove(sku: string) {
         write(cartStore.getSnapshot().filter((i) => i.sku !== sku));
     },

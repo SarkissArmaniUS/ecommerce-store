@@ -4,7 +4,8 @@ import { Link } from "@/i18n/navigation";
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { ProductFormState } from "@/server/modules/products/product.schema";
-import { Field, TypeSelect, inputClass } from "./product-fields";
+import { TranslationFields } from "@/components/ui/translation-fields";
+import { Field, PRODUCT_TRANSLATION_FIELDS, TypeSelect, inputClass } from "./product-fields";
 
 type Props = {
     action: (prev: ProductFormState, formData: FormData) => Promise<ProductFormState>;
@@ -122,6 +123,13 @@ export function ProductForm({ action }: Props) {
                 />
                 Visible in the store
             </label>
+
+            <TranslationFields
+                fields={PRODUCT_TRANSLATION_FIELDS}
+                saved={undefined}
+                values={state.values}
+                errors={e}
+            />
 
             {state.error && (
                 <p role="alert" className="text-sm text-red-700">

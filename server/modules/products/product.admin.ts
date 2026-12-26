@@ -2,6 +2,7 @@ import mongoose, { type Types } from "mongoose";
 import { connectDB } from "@/server/lib/db";
 import { dayString } from "@/server/lib/day";
 import { isObjectIdString } from "@/server/lib/object-id";
+import { TRANSLATED_LOCALES } from "@/server/lib/translations";
 import { OrderModel } from "@/server/modules/orders/order.model";
 import { ProductModel, type ProductDoc } from "./product.model";
 import {
@@ -9,6 +10,7 @@ import {
     type Category,
     type CreateProductInput,
     type EditProductInput,
+    type ProductTranslations,
     type ProductType,
 } from "./product.schema";
 import { priceInfo } from "./pricing";
@@ -47,6 +49,7 @@ export type AdminProductDetail = {
     description: string;
     composition: string;
     fabricNotes: string;
+    translations: ProductTranslations;
     priceCents: number;
     currency: string;
     images: string[];
@@ -56,6 +59,22 @@ export type AdminProductDetail = {
     saleEnds: string;
     variants: { sku: string; color: string; colorHex: string; size: string; stock: number }[];
 };
+
+/** Keeps only the text fields the admin form knows about (drops Mongoose internals). */
+function cleanTranslations(stored: ProductDoc["translations"]): ProductTranslations {
+    const out: ProductTranslations = {};
+    for (const locale of TRANSLATED_LOCALES) {
+        const text = stored?.[locale];
+        if (!text) continue;
+        out[locale] = {
+            ...(text.name ? { name: text.name } : {}),
+            ...(text.description ? { description: text.description } : {}),
+            ...(text.composition ? { composition: text.composition } : {}),
+            ...(text.fabricNotes ? { fabricNotes: text.fabricNotes } : {}),
+        };
+    }
+    return out;
+}
 
 function isDuplicateKey(err: unknown): boolean {
     return typeof err === "object" && err !== null && (err as { code?: number }).code === 11000;
@@ -105,6 +124,7 @@ export async function getProductForEdit(id: string): Promise<AdminProductDetail 
         description: p.description,
         composition: p.composition ?? "",
         fabricNotes: p.fabricNotes ?? "",
+        translations: cleanTranslations(p.translations),
         priceCents: p.priceCents,
         currency: p.currency,
         images: p.images,
@@ -144,6 +164,7 @@ export async function createProduct(input: CreateProductInput): Promise<void> {
             description: input.description,
             composition: input.composition,
             fabricNotes: input.fabricNotes,
+            translations: input.translations,
             priceCents: input.priceCents,
             currency: "usd",
             images: input.images,
@@ -174,6 +195,7 @@ export async function updateProduct(input: EditProductInput): Promise<void> {
                     description: input.description,
                     composition: input.composition,
                     fabricNotes: input.fabricNotes,
+                    translations: input.translations,
                     priceCents: input.priceCents,
                     images: input.images,
                     isActive: input.isActive,

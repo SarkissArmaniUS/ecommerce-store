@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { useActionState } from "react";
 import { Field, inputClass } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { TranslationFields } from "@/components/ui/translation-fields";
 import type { AdminBanner } from "@/server/modules/banners/banner.admin";
 import type { BannerFormState } from "@/server/modules/banners/banner.schema";
 
@@ -13,6 +14,13 @@ type Props = {
 };
 
 const INITIAL: BannerFormState = {};
+
+const BANNER_TRANSLATION_FIELDS = [
+    { key: "title", label: "Title" },
+    { key: "label", label: "Small label" },
+    { key: "subtitle", label: "Subtitle" },
+    { key: "ctaLabel", label: "Button text" },
+];
 
 export function BannerForm({ action, banner }: Props) {
     const [state, formAction] = useActionState(action, INITIAL);
@@ -80,6 +88,13 @@ export function BannerForm({ action, banner }: Props) {
                     className={inputClass}
                 />
             </Field>
+
+            <TranslationFields
+                fields={BANNER_TRANSLATION_FIELDS}
+                saved={banner?.translations}
+                values={state.values}
+                errors={e}
+            />
 
             <fieldset className="flex flex-col gap-4">
                 <legend className="text-sm">Schedule (optional)</legend>

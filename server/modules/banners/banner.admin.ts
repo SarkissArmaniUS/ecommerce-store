@@ -4,7 +4,8 @@ import { dayString } from "@/server/lib/day";
 import { isObjectIdString } from "@/server/lib/object-id";
 import { BannerModel, type BannerDoc } from "./banner.model";
 import { bannerStatus, type BannerStatus } from "./banner.layout";
-import type { BannerInput } from "./banner.schema";
+import type { BannerInput, BannerTranslations } from "./banner.schema";
+import { TRANSLATED_LOCALES } from "@/server/lib/translations";
 
 type BannerLean = BannerDoc & { _id: Types.ObjectId };
 
@@ -16,12 +17,29 @@ export type AdminBanner = {
     image: string;
     ctaLabel: string;
     href: string;
+    translations: BannerTranslations;
     priority: number;
     isActive: boolean;
     startsAt: string; // YYYY-MM-DD or ""
     endsAt: string; // last day shown, YYYY-MM-DD or ""
     status: BannerStatus;
 };
+
+/** Keeps only the text fields the admin form knows about (drops Mongoose internals). */
+function cleanTranslations(stored: BannerDoc["translations"]): BannerTranslations {
+    const out: BannerTranslations = {};
+    for (const locale of TRANSLATED_LOCALES) {
+        const text = stored?.[locale];
+        if (!text) continue;
+        out[locale] = {
+            ...(text.title ? { title: text.title } : {}),
+            ...(text.subtitle ? { subtitle: text.subtitle } : {}),
+            ...(text.label ? { label: text.label } : {}),
+            ...(text.ctaLabel ? { ctaLabel: text.ctaLabel } : {}),
+        };
+    }
+    return out;
+}
 
 function toAdmin(doc: BannerLean, now: Date): AdminBanner {
     return {
@@ -32,6 +50,7 @@ function toAdmin(doc: BannerLean, now: Date): AdminBanner {
         image: doc.image,
         ctaLabel: doc.ctaLabel,
         href: doc.href,
+        translations: cleanTranslations(doc.translations),
         priority: doc.priority,
         isActive: doc.isActive,
         startsAt: dayString(doc.startsAt),

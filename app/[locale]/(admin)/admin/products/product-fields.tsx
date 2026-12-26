@@ -22,3 +22,10 @@ export function TypeSelect({ defaultValue }: { defaultValue: string }) {
         </select>
     );
 }
+
+export const PRODUCT_TRANSLATION_FIELDS = [
+    { key: "name", label: "Name" },
+    { key: "description", label: "Description", multiline: true, rows: 4 },
+    { key: "composition", label: "Composition" },
+    { key: "fabricNotes", label: "Fabric notes", multiline: true, rows: 3 },
+];

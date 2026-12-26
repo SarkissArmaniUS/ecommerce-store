@@ -35,10 +35,11 @@ export function HeroBanner({ banner }: { banner: BannerDTO }) {
 }
 
 /** Row of four on desktop, two by two on a phone. */
-export function BannerPanels({ banners }: { banners: BannerDTO[] }) {
+export async function BannerPanels({ banners }: { banners: BannerDTO[] }) {
     if (banners.length === 0) return null;
+    const t = await getTranslations("Home");
     return (
-        <section aria-label="Featured" className="mx-auto max-w-6xl px-6 py-16">
+        <section aria-label={t("featured")} className="mx-auto max-w-6xl px-6 py-16">
             <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
                 {banners.map((banner) => (
                     <li key={banner.id}>
