@@ -1,3 +1,5 @@
+import { getPathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { getStripe } from "@/server/lib/stripe";
 import {
     attachStripeSession,
@@ -16,7 +18,9 @@ export async function createCheckoutSession(input: {
     items: { sku: string; qty: number }[];
     userId?: string;
     email?: string;
+    locale?: Locale;
 }): Promise<{ url: string }> {
+    const locale = input.locale ?? "en";
     const appUrl = getAppUrl();
     const order = await createPendingOrder(input);
 
@@ -41,8 +45,9 @@ export async function createCheckoutSession(input: {
                 metadata: { orderId: order.id },
                 ...(input.email ? { customer_email: input.email } : {}),
                 expires_at: Math.floor(new Date(order.expiresAt).getTime() / 1000),
-                success_url: `${appUrl}/checkout/success`,
-                cancel_url: `${appUrl}/cart`,
+                locale,
+                success_url: `${appUrl}${getPathname({ href: "/checkout/success", locale })}`,
+                cancel_url: `${appUrl}${getPathname({ href: "/cart", locale })}`,
             },
             // Safe retries of this exact request never create two sessions for one order.
             { idempotencyKey: `checkout-order-${order.id}` },

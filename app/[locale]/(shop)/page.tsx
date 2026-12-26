@@ -10,7 +10,7 @@ export default async function HomePage(props: PageProps<"/[locale]">) {
     const locale = parseLocale((await props.params).locale);
     setRequestLocale(locale);
 
-    const { hero, panels } = await getHomeBanners().catch((err) => {
+    const { hero, panels } = await getHomeBanners(locale).catch((err) => {
         // The home page must still render if the database is unreachable (for example during a build).
         console.error("home banners failed", err);
         return { hero: null, panels: [] };

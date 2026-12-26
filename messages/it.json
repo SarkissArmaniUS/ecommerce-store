@@ -22,7 +22,8 @@
   "Home": {
     "defaultTitle": "Abiti e gioielli sobri, pensati per durare.",
     "defaultText": "Sartoria, maglieria e gioielli raffinati in una palette sobria.",
-    "browse": "Scopri la collezione"
+    "browse": "Scopri la collezione",
+    "featured": "In evidenza"
   },
   "NotFound": {
     "title": "Pagina non trovata",
@@ -44,6 +45,108 @@
   },
   "Product": {
     "material": "Materiale e composizione",
-    "color": "Colore: {color}"
+    "color": "Colore: {color}",
+    "soldOut": "Esaurito",
+    "size": "Taglia",
+    "selectSize": "Scegli una taglia",
+    "addToCart": "Aggiungi al carrello",
+    "added": "Aggiunto al carrello.",
+    "viewCart": "Vai al carrello",
+    "regularPrice": "Prezzo di listino",
+    "salePrice": "Prezzo in offerta",
+    "notFoundTitle": "Prodotto non trovato",
+    "notFoundText": "Potrebbe essere stato rimosso o non essere più disponibile.",
+    "backToAll": "Torna a tutti i prodotti",
+    "openFullscreen": "Apri l'immagine a schermo intero",
+    "viewOf": "{name}, vista {current} di {count}",
+    "showView": "Mostra la vista {index} di {count}",
+    "viewer": "{name}, visualizzatore di immagini",
+    "zoomIn": "Clicca sull'immagine per ingrandire",
+    "zoomOut": "Muoviti per guardare, clicca per ridurre"
+  },
+  "Catalog": {
+    "title": "Prodotti",
+    "categoryNav": "Categoria",
+    "typeNav": "Tipo",
+    "all": "Tutti",
+    "sale": "Saldi",
+    "allTypes": "Tutti i tipi",
+    "size": "Taglia",
+    "color": "Colore",
+    "count": "{count, plural, one {# prodotto} other {# prodotti}}",
+    "clearFilters": "Cancella taglia e colore",
+    "noMatch": "Nessun prodotto corrisponde a questi filtri.",
+    "empty": "Ancora nessun prodotto."
+  },
+  "Categories": {
+    "clothing": "Abbigliamento",
+    "jewelry": "Gioielli"
+  },
+  "Types": {
+    "shirts": "Camicie",
+    "trousers": "Pantaloni",
+    "blazers": "Blazer",
+    "knitwear": "Maglieria",
+    "coats": "Cappotti",
+    "rings": "Anelli",
+    "earrings": "Orecchini",
+    "bracelets": "Bracciali",
+    "necklaces": "Collane"
+  },
+  "Cart": {
+    "title": "Carrello",
+    "empty": "Il carrello è vuoto.",
+    "continue": "Continua gli acquisti",
+    "pricesChanged": "Alcuni prezzi sono cambiati da quando hai aggiunto questi articoli:",
+    "unavailable": "Non più disponibile: {names}. Rimuovili prima di pagare.",
+    "dismiss": "Chiudi",
+    "decrease": "Diminuisci la quantità di {name}",
+    "increase": "Aumenta la quantità di {name}",
+    "remove": "Rimuovi",
+    "subtotal": "Subtotale",
+    "finalNote": "Il prezzo finale viene confermato al pagamento.",
+    "checkout": "Paga",
+    "redirecting": "Reindirizzamento…"
+  },
+  "Errors": {
+    "UNKNOWN_SKU": "Un articolo nel carrello non è più disponibile.",
+    "OUT_OF_STOCK": "Scorte insufficienti per uno dei tuoi articoli. Riduci la quantità o rimuovilo.",
+    "MIXED_CURRENCY": "Gli articoli devono avere la stessa valuta.",
+    "PAYMENT_UNAVAILABLE": "Il pagamento non è temporaneamente disponibile. Riprova.",
+    "RATE_LIMITED": "Troppe richieste. Riprova tra un minuto.",
+    "INVALID_CART": "Il carrello non è valido. Ricarica la pagina.",
+    "SERVER": "Qualcosa è andato storto. Riprova.",
+    "NETWORK": "Errore di rete. Riprova."
+  },
+  "Success": {
+    "title": "Grazie",
+    "text": "Abbiamo ricevuto il tuo ordine e siamo in attesa della conferma del pagamento. Di solito bastano pochi secondi. Inizieremo a preparare il tuo ordine non appena il pagamento sarà confermato.",
+    "continue": "Continua gli acquisti"
+  },
+  "Colors": {
+    "taupe": "Tortora",
+    "ivory": "Avorio",
+    "graphite": "Grafite",
+    "dove-grey": "Grigio colomba",
+    "stone": "Pietra",
+    "gold": "Oro",
+    "silver": "Argento",
+    "pearl": "Perla",
+    "white-gold": "Oro bianco",
+    "black": "Nero",
+    "white": "Bianco",
+    "grey": "Grigio",
+    "gray": "Grigio",
+    "navy": "Blu navy",
+    "beige": "Beige",
+    "brown": "Marrone",
+    "cream": "Crema",
+    "camel": "Cammello",
+    "charcoal": "Antracite",
+    "olive": "Oliva",
+    "blue": "Blu",
+    "green": "Verde",
+    "red": "Rosso",
+    "rose-gold": "Oro rosa"
   }
 }

@@ -1,11 +1,13 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { routing } from "@/i18n/routing";
 import { clientIp, rateLimit } from "@/server/lib/rate-limit";
 import { getCurrentPrices } from "@/server/modules/products/product.service";
 
 const bodySchema = z.object({
     skus: z.array(z.string().min(1).max(64)).min(1).max(50),
+    locale: z.string().optional(),
 });
 
 // Public data only (price and availability of items the visitor already holds).
@@ -30,7 +32,8 @@ export async function POST(req: Request) {
     }
 
     try {
-        const prices = await getCurrentPrices(parsed.data.skus);
+        const locale = routing.locales.find((l) => l === parsed.data.locale) ?? routing.defaultLocale;
+        const prices = await getCurrentPrices(parsed.data.skus, locale);
         return NextResponse.json({ prices }, { headers: { "Cache-Control": "no-store" } });
     } catch (err) {
         console.error("cart prices failed", err);

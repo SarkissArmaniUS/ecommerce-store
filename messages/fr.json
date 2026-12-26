@@ -22,7 +22,8 @@
   "Home": {
     "defaultTitle": "Des vêtements et des bijoux discrets, faits pour durer.",
     "defaultText": "Tailleur, maille et bijoux fins dans une palette sobre.",
-    "browse": "Découvrir la collection"
+    "browse": "Découvrir la collection",
+    "featured": "À la une"
   },
   "NotFound": {
     "title": "Page introuvable",
@@ -44,6 +45,108 @@
   },
   "Product": {
     "material": "Matière et composition",
-    "color": "Couleur : {color}"
+    "color": "Couleur : {color}",
+    "soldOut": "Épuisé",
+    "size": "Taille",
+    "selectSize": "Choisissez une taille",
+    "addToCart": "Ajouter au panier",
+    "added": "Ajouté au panier.",
+    "viewCart": "Voir le panier",
+    "regularPrice": "Prix habituel",
+    "salePrice": "Prix soldé",
+    "notFoundTitle": "Produit introuvable",
+    "notFoundText": "Il a peut-être été retiré ou n'est plus disponible.",
+    "backToAll": "Retour à tous les produits",
+    "openFullscreen": "Ouvrir l'image en plein écran",
+    "viewOf": "{name}, vue {current} sur {count}",
+    "showView": "Afficher la vue {index} sur {count}",
+    "viewer": "{name}, visionneuse d'images",
+    "zoomIn": "Cliquez sur l'image pour zoomer",
+    "zoomOut": "Déplacez-vous pour explorer, cliquez pour dézoomer"
+  },
+  "Catalog": {
+    "title": "Produits",
+    "categoryNav": "Catégorie",
+    "typeNav": "Type",
+    "all": "Tout",
+    "sale": "Soldes",
+    "allTypes": "Tous les types",
+    "size": "Taille",
+    "color": "Couleur",
+    "count": "{count, plural, one {# produit} other {# produits}}",
+    "clearFilters": "Effacer taille et couleur",
+    "noMatch": "Aucun produit ne correspond à ces filtres.",
+    "empty": "Aucun produit pour le moment."
+  },
+  "Categories": {
+    "clothing": "Vêtements",
+    "jewelry": "Bijoux"
+  },
+  "Types": {
+    "shirts": "Chemises",
+    "trousers": "Pantalons",
+    "blazers": "Blazers",
+    "knitwear": "Maille",
+    "coats": "Manteaux",
+    "rings": "Bagues",
+    "earrings": "Boucles d'oreilles",
+    "bracelets": "Bracelets",
+    "necklaces": "Colliers"
+  },
+  "Cart": {
+    "title": "Panier",
+    "empty": "Votre panier est vide.",
+    "continue": "Continuer vos achats",
+    "pricesChanged": "Certains prix ont changé depuis l'ajout de ces articles :",
+    "unavailable": "Plus disponible : {names}. Retirez-les avant de payer.",
+    "dismiss": "Fermer",
+    "decrease": "Diminuer la quantité de {name}",
+    "increase": "Augmenter la quantité de {name}",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "finalNote": "Le prix final est confirmé au paiement.",
+    "checkout": "Payer",
+    "redirecting": "Redirection…"
+  },
+  "Errors": {
+    "UNKNOWN_SKU": "Un article de votre panier n'est plus disponible.",
+    "OUT_OF_STOCK": "Stock insuffisant pour l'un de vos articles. Réduisez la quantité ou retirez-le.",
+    "MIXED_CURRENCY": "Les articles doivent avoir la même devise.",
+    "PAYMENT_UNAVAILABLE": "Le paiement est temporairement indisponible. Veuillez réessayer.",
+    "RATE_LIMITED": "Trop de requêtes. Veuillez réessayer dans une minute.",
+    "INVALID_CART": "Votre panier n'est pas valide. Rechargez la page.",
+    "SERVER": "Une erreur est survenue. Veuillez réessayer.",
+    "NETWORK": "Erreur réseau. Veuillez réessayer."
+  },
+  "Success": {
+    "title": "Merci",
+    "text": "Nous avons bien reçu votre commande et attendons la confirmation du paiement. Cela prend généralement quelques secondes. Nous préparerons votre commande dès que le paiement sera confirmé.",
+    "continue": "Continuer vos achats"
+  },
+  "Colors": {
+    "taupe": "Taupe",
+    "ivory": "Ivoire",
+    "graphite": "Graphite",
+    "dove-grey": "Gris tourterelle",
+    "stone": "Pierre",
+    "gold": "Or",
+    "silver": "Argent",
+    "pearl": "Perle",
+    "white-gold": "Or blanc",
+    "black": "Noir",
+    "white": "Blanc",
+    "grey": "Gris",
+    "gray": "Gris",
+    "navy": "Marine",
+    "beige": "Beige",
+    "brown": "Marron",
+    "cream": "Crème",
+    "camel": "Camel",
+    "charcoal": "Anthracite",
+    "olive": "Olive",
+    "blue": "Bleu",
+    "green": "Vert",
+    "red": "Rouge",
+    "rose-gold": "Or rose"
   }
 }

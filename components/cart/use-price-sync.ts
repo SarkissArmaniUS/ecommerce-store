@@ -14,11 +14,11 @@ export type PriceChange = {
 export type PriceNotice = { changes: PriceChange[]; unavailable: string[] };
 
 type PriceResponse = {
-    prices?: Record<string, { priceCents: number; currency: string; available: boolean }>;
+    prices?: Record<string, { priceCents: number; currency: string; available: boolean; name?: string }>;
 };
 
 /** Refreshes cart prices from the server and reports changes. */
-export function usePriceSync(items: CartItem[], ready: boolean) {
+export function usePriceSync(items: CartItem[], ready: boolean, locale: string) {
     const [notice, setNotice] = useState<PriceNotice | null>(null);
     const skuKey = items.map((i) => i.sku).sort().join(",");
 
@@ -29,7 +29,7 @@ export function usePriceSync(items: CartItem[], ready: boolean) {
         fetch("/api/cart/prices", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ skus: skuKey.split(",") }),
+            body: JSON.stringify({ skus: skuKey.split(","), locale }),
         })
             .then((res) => (res.ok ? (res.json() as Promise<PriceResponse>) : null))
             .then((data) => {
@@ -38,11 +38,16 @@ export function usePriceSync(items: CartItem[], ready: boolean) {
                 const changes: PriceChange[] = [];
                 const unavailable: string[] = [];
                 const updates: Record<string, number> = {};
+                const names: Record<string, string> = {};
                 for (const item of cartStore.getSnapshot()) {
                     const live = data.prices[item.sku];
                     if (!live || !live.available) {
                         unavailable.push(item.name);
-                    } else if (live.priceCents !== item.priceCents) {
+                    } else {
+                        // Show the product name in the current language.
+                        if (live.name && live.name !== item.name) names[item.sku] = live.name;
+                    }
+                    if (live && live.available && live.priceCents !== item.priceCents) {
                         changes.push({
                             sku: item.sku,
                             name: item.name,
@@ -54,6 +59,7 @@ export function usePriceSync(items: CartItem[], ready: boolean) {
                     }
                 }
 
+                if (Object.keys(names).length > 0) cartStore.updateNames(names);
                 if (changes.length > 0) cartStore.updatePrices(updates);
                 if (changes.length > 0 || unavailable.length > 0) setNotice({ changes, unavailable });
             })
@@ -64,7 +70,7 @@ export function usePriceSync(items: CartItem[], ready: boolean) {
         return () => {
             cancelled = true;
         };
-    }, [ready, skuKey]);
+    }, [ready, skuKey, locale]);
 
     return { notice, dismiss: () => setNotice(null) };
 }

@@ -1,6 +1,8 @@
 import { cache } from "react";
 import type { Types } from "mongoose";
 import { connectDB } from "@/server/lib/db";
+import { isTranslatedLocale, localized } from "@/server/lib/translations";
+import { routing, type Locale } from "@/i18n/routing";
 import { ProductModel, type ProductDoc } from "./product.model";
 import { priceInfo } from "./pricing";
 import { isProductType, type Category, type ProductType } from "./product.schema";
@@ -35,7 +37,8 @@ export type ProductDTO = {
 
 type ProductLean = ProductDoc & { _id: Types.ObjectId };
 
-function toDTO(doc: ProductLean): ProductDTO {
+function toDTO(doc: ProductLean, locale: Locale): ProductDTO {
+    const text = isTranslatedLocale(locale) ? doc.translations?.[locale] : undefined;
     const variants = doc.variants.map((v) => ({
         sku: v.sku,
         color: v.color,
@@ -47,12 +50,12 @@ function toDTO(doc: ProductLean): ProductDTO {
     return {
         id: doc._id.toString(),
         slug: doc.slug,
-        name: doc.name,
+        name: localized(doc.name, text?.name),
         category: doc.category as Category,
         type: isProductType(doc.type) ? doc.type : undefined,
-        description: doc.description,
-        composition: doc.composition || undefined,
-        fabricNotes: doc.fabricNotes || undefined,
+        description: localized(doc.description, text?.description),
+        composition: localized(doc.composition ?? "", text?.composition) || undefined,
+        fabricNotes: localized(doc.fabricNotes ?? "", text?.fabricNotes) || undefined,
         ...price,
         currency: doc.currency,
         images: doc.images,
@@ -61,7 +64,7 @@ function toDTO(doc: ProductLean): ProductDTO {
     };
 }
 
-export async function listProducts(opts: { category?: Category }) {
+export async function listProducts(opts: { category?: Category }, locale: Locale = routing.defaultLocale) {
     await connectDB();
     const docs = await ProductModel.find({
         isActive: true,
@@ -69,22 +72,25 @@ export async function listProducts(opts: { category?: Category }) {
     })
         .sort({ createdAt: -1 })
         .lean<ProductLean[]>();
-    return docs.map(toDTO);
+    return docs.map((doc) => toDTO(doc, locale));
 }
 
 // cache(): generateMetadata and the page share one DB query per request
 export const getProductBySlug = cache(
-    async (slug: string): Promise<ProductDTO | null> => {
+    async (slug: string, locale: Locale = routing.defaultLocale): Promise<ProductDTO | null> => {
         await connectDB();
         const doc = await ProductModel.findOne({ slug, isActive: true }).lean<ProductLean>();
-        return doc ? toDTO(doc) : null;
+        return doc ? toDTO(doc, locale) : null;
     },
 );
 
-export type CurrentPrice = { priceCents: number; currency: string; available: boolean };
+export type CurrentPrice = { priceCents: number; currency: string; available: boolean; name: string };
 
 /** Live prices for cart items. Not cached: the cart must see sales start and end. */
-export async function getCurrentPrices(skus: string[]): Promise<Record<string, CurrentPrice>> {
+export async function getCurrentPrices(
+    skus: string[],
+    locale: Locale = routing.defaultLocale,
+): Promise<Record<string, CurrentPrice>> {
     await connectDB();
     const wanted = new Set(skus);
     const docs = await ProductModel.find({ isActive: true, "variants.sku": { $in: skus } }).lean<ProductLean[]>();
@@ -93,9 +99,10 @@ export async function getCurrentPrices(skus: string[]): Promise<Record<string, C
     const prices: Record<string, CurrentPrice> = {};
     for (const doc of docs) {
         const { priceCents } = priceInfo(doc.priceCents, doc.sale, now);
+        const name = toDTO(doc, locale).name;
         for (const variant of doc.variants) {
             if (wanted.has(variant.sku)) {
-                prices[variant.sku] = { priceCents, currency: doc.currency, available: variant.stock > 0 };
+                prices[variant.sku] = { priceCents, currency: doc.currency, available: variant.stock > 0, name };
             }
         }
     }

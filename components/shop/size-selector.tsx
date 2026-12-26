@@ -4,10 +4,12 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cartStore } from "@/components/cart/cart-store";
+import { useColorLabel } from "@/i18n/color-client";
 import type { ProductDTO } from "@/server/modules/products/product.service";
 
 export function SizeSelector({ product }: { product: ProductDTO }) {
     const t = useTranslations("Product");
+    const colorLabel = useColorLabel();
     const colors = [...new Set(product.variants.map((v) => v.color))];
     const hexOf = (c: string) => product.variants.find((v) => v.color === c && v.colorHex)?.colorHex;
     const [color, setColor] = useState(
@@ -17,7 +19,7 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
     const [added, setAdded] = useState(false);
 
     if (!product.inStock) {
-        return <p className="text-sm text-muted">Sold out</p>;
+        return <p className="text-sm text-muted">{t("soldOut")}</p>;
     }
 
     const options = product.variants.filter((v) => v.color === color);
@@ -45,7 +47,7 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
         <div className="flex flex-col gap-6">
             {colors.length > 1 && (
                 <div>
-                    <p className="text-sm">{t("color", { color: color ?? "" })}</p>
+                    <p className="text-sm">{t("color", { color: colorLabel(color ?? "") })}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {colors.map((c) => (
                             <button
@@ -57,8 +59,8 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
                                     setSku(null);
                                     setAdded(false);
                                 }}
-                                title={c}
-                                aria-label={hexOf(c) ? c : undefined}
+                                title={colorLabel(c)}
+                                aria-label={hexOf(c) ? colorLabel(c) : undefined}
                                 className={
                                     hexOf(c)
                                         ? `size-8 rounded-full border p-0.5 ${c === color ? "border-foreground" : "border-border"}`
@@ -70,7 +72,7 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
                                 {hexOf(c) ? (
                                     <span className="block size-full rounded-full border border-border/60" style={{ backgroundColor: hexOf(c) }} />
                                 ) : (
-                                    c
+                                    colorLabel(c)
                                 )}
                             </button>
                         ))}
@@ -79,7 +81,7 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
             )}
 
             <div>
-                <p className="text-sm">Size</p>
+                <p className="text-sm">{t("size")}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                     {options.map((v) => (
                         <button
@@ -112,14 +114,14 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
                     disabled={!selected}
                     className="w-full bg-foreground px-8 py-3 text-sm text-background transition-colors hover:bg-foreground/85 disabled:opacity-40 md:w-auto"
                 >
-                    {selected ? "Add to cart" : "Select a size"}
+                    {selected ? t("addToCart") : t("selectSize")}
                 </button>
                 <p role="status" className="mt-3 min-h-5 text-sm text-muted">
                     {added && (
                         <>
-                            Added to cart.{" "}
+                            {t("added")}{" "}
                             <Link href="/cart" className="border-b border-foreground text-foreground">
-                                View cart
+                                {t("viewCart")}
                             </Link>
                         </>
                     )}

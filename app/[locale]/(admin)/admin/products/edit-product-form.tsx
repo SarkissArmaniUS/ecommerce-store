@@ -5,7 +5,8 @@ import { useActionState } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { AdminProductDetail } from "@/server/modules/products/product.admin";
 import { COLOR_HEX_PREFIX, STOCK_DELTA_PREFIX, type ProductFormState } from "@/server/modules/products/product.schema";
-import { Field, TypeSelect, inputClass } from "./product-fields";
+import { TranslationFields } from "@/components/ui/translation-fields";
+import { Field, PRODUCT_TRANSLATION_FIELDS, TypeSelect, inputClass } from "./product-fields";
 
 type Props = {
     product: AdminProductDetail;
@@ -203,6 +204,13 @@ export function EditProductForm({ product, action }: Props) {
                 />
                 Visible in the store
             </label>
+
+            <TranslationFields
+                fields={PRODUCT_TRANSLATION_FIELDS}
+                saved={product.translations}
+                values={state.values}
+                errors={e}
+            />
 
             {state.error && (
                 <p role="alert" className="text-sm text-red-700">

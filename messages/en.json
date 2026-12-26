@@ -22,7 +22,8 @@
   "Home": {
     "defaultTitle": "Quiet clothing and jewelry, made to last.",
     "defaultText": "Tailoring, knitwear and fine jewelry in a restrained palette.",
-    "browse": "Browse the collection"
+    "browse": "Browse the collection",
+    "featured": "Featured"
   },
   "NotFound": {
     "title": "Page not found",
@@ -44,6 +45,108 @@
   },
   "Product": {
     "material": "Material & composition",
-    "color": "Color: {color}"
+    "color": "Color: {color}",
+    "soldOut": "Sold out",
+    "size": "Size",
+    "selectSize": "Select a size",
+    "addToCart": "Add to cart",
+    "added": "Added to cart.",
+    "viewCart": "View cart",
+    "regularPrice": "Regular price",
+    "salePrice": "Sale price",
+    "notFoundTitle": "Product not found",
+    "notFoundText": "It may have been removed or is no longer available.",
+    "backToAll": "Back to all products",
+    "openFullscreen": "Open image in full screen",
+    "viewOf": "{name}, view {current} of {count}",
+    "showView": "Show view {index} of {count}",
+    "viewer": "{name}, image viewer",
+    "zoomIn": "Click the image to zoom in",
+    "zoomOut": "Move to look around, click to zoom out"
+  },
+  "Catalog": {
+    "title": "Products",
+    "categoryNav": "Category",
+    "typeNav": "Type",
+    "all": "All",
+    "sale": "Sale",
+    "allTypes": "All types",
+    "size": "Size",
+    "color": "Color",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "clearFilters": "Clear size and color",
+    "noMatch": "Nothing matches these filters.",
+    "empty": "No products yet."
+  },
+  "Categories": {
+    "clothing": "Clothing",
+    "jewelry": "Jewelry"
+  },
+  "Types": {
+    "shirts": "Shirts",
+    "trousers": "Trousers",
+    "blazers": "Blazers",
+    "knitwear": "Knitwear",
+    "coats": "Coats",
+    "rings": "Rings",
+    "earrings": "Earrings",
+    "bracelets": "Bracelets",
+    "necklaces": "Necklaces"
+  },
+  "Cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "continue": "Continue shopping",
+    "pricesChanged": "Some prices changed since you added these items:",
+    "unavailable": "No longer available: {names}. Remove them before checkout.",
+    "dismiss": "Dismiss",
+    "decrease": "Decrease quantity of {name}",
+    "increase": "Increase quantity of {name}",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "finalNote": "The final price is confirmed at checkout.",
+    "checkout": "Checkout",
+    "redirecting": "Redirecting…"
+  },
+  "Errors": {
+    "UNKNOWN_SKU": "An item in your cart is no longer available.",
+    "OUT_OF_STOCK": "Not enough stock for one of your items. Reduce the quantity or remove it.",
+    "MIXED_CURRENCY": "Items must share one currency.",
+    "PAYMENT_UNAVAILABLE": "Payment is temporarily unavailable. Please try again.",
+    "RATE_LIMITED": "Too many requests. Please try again in a minute.",
+    "INVALID_CART": "Your cart is invalid. Please reload the page.",
+    "SERVER": "Something went wrong. Please try again.",
+    "NETWORK": "Network error. Please try again."
+  },
+  "Success": {
+    "title": "Thank you",
+    "text": "We received your order and are waiting for the payment confirmation. This usually takes a few seconds. We will start preparing your order as soon as the payment is confirmed.",
+    "continue": "Continue shopping"
+  },
+  "Colors": {
+    "taupe": "Taupe",
+    "ivory": "Ivory",
+    "graphite": "Graphite",
+    "dove-grey": "Dove Grey",
+    "stone": "Stone",
+    "gold": "Gold",
+    "silver": "Silver",
+    "pearl": "Pearl",
+    "white-gold": "White Gold",
+    "black": "Black",
+    "white": "White",
+    "grey": "Grey",
+    "gray": "Gray",
+    "navy": "Navy",
+    "beige": "Beige",
+    "brown": "Brown",
+    "cream": "Cream",
+    "camel": "Camel",
+    "charcoal": "Charcoal",
+    "olive": "Olive",
+    "blue": "Blue",
+    "green": "Green",
+    "red": "Red",
+    "rose-gold": "Rose Gold"
   }
 }

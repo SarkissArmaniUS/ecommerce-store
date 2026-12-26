@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { DAY_MS, parseDay } from "@/server/lib/day";
+import { parseTranslations, type TextTranslations } from "@/server/lib/translations";
+
+export const BANNER_TEXT_LIMITS = { title: 80, subtitle: 160, label: 30, ctaLabel: 30 } as const;
+export type BannerTranslations = TextTranslations<keyof typeof BANNER_TEXT_LIMITS>;
 
 /** Same shape as the product forms: errors per field plus what the admin typed. */
 export type BannerFormState = {
@@ -15,6 +19,7 @@ export type BannerInput = {
     image: string;
     ctaLabel: string;
     href: string;
+    translations: BannerTranslations;
     priority: number;
     isActive: boolean;
     startsAt?: Date;
@@ -89,7 +94,10 @@ export function parseBannerForm(formData: FormData): BannerParseResult {
     if (end === null) fieldErrors.endsAt = "Use a valid date";
     if (start && end && end < start) fieldErrors.endsAt = "The end cannot be before the start";
 
-    if (!parsed.success || Object.keys(fieldErrors).length > 0) {
+    const text = parseTranslations(formData, BANNER_TEXT_LIMITS);
+    if (!text.ok) Object.assign(fieldErrors, text.errors);
+
+    if (!parsed.success || !text.ok || Object.keys(fieldErrors).length > 0) {
         return { ok: false, fieldErrors, values };
     }
 
@@ -98,6 +106,7 @@ export function parseBannerForm(formData: FormData): BannerParseResult {
         values,
         data: {
             ...parsed.data,
+            translations: text.translations,
             isActive: formData.get("isActive") === "on",
             ...(start ? { startsAt: start } : {}),
             ...(end ? { endsAt: new Date(end.getTime() + DAY_MS) } : {}),

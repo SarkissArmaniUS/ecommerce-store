@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRef, useState, type PointerEvent } from "react";
 import { ProductImage } from "./product-image";
 
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function ProductGallery({ images, name }: Props) {
+    const t = useTranslations("Product");
     const [active, setActive] = useState(0);
     const [zoomed, setZoomed] = useState(false);
     const [origin, setOrigin] = useState("50% 50%");
@@ -45,12 +47,12 @@ export function ProductGallery({ images, name }: Props) {
             <button
                 type="button"
                 onClick={openLightbox}
-                aria-label="Open image in full screen"
+                aria-label={t("openFullscreen")}
                 className="block w-full cursor-zoom-in"
             >
                 <ProductImage
                     src={images[active]}
-                    alt={count > 1 ? `${name}, view ${active + 1} of ${count}` : name}
+                    alt={count > 1 ? t("viewOf", { name, current: active + 1, count }) : name}
                     sizes="(min-width: 768px) 50vw, 100vw"
                     priority={active === 0}
                 />
@@ -63,7 +65,7 @@ export function ProductGallery({ images, name }: Props) {
                             <button
                                 type="button"
                                 onClick={() => select(index)}
-                                aria-label={`Show view ${index + 1} of ${count}`}
+                                aria-label={t("showView", { index: index + 1, count })}
                                 aria-current={index === active}
                                 className={`relative block aspect-[4/5] w-full overflow-hidden border bg-surface ${
                                     index === active ? "border-foreground" : "border-transparent hover:border-border"
@@ -90,7 +92,7 @@ export function ProductGallery({ images, name }: Props) {
                     if (event.key === "ArrowRight") select(active + 1);
                     if (event.key === "ArrowLeft") select(active - 1);
                 }}
-                aria-label={`${name}, image viewer`}
+                aria-label={t("viewer", { name })}
                 className="m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-background p-0 text-foreground backdrop:bg-background"
             >
                 <div className="flex h-full flex-col">
@@ -142,7 +144,7 @@ export function ProductGallery({ images, name }: Props) {
                         >
                             <Image
                                 src={images[active]}
-                                alt={`${name}, view ${active + 1} of ${count}`}
+                                alt={t("viewOf", { name, current: active + 1, count })}
                                 fill
                                 sizes="100vw"
                                 className="object-contain"
@@ -153,7 +155,7 @@ export function ProductGallery({ images, name }: Props) {
 
                     <div className="flex items-center justify-between px-6 py-4 text-sm">
                         <span className="text-muted">
-                            {zoomed ? "Move to look around, click to zoom out" : "Click the image to zoom in"}
+                            {zoomed ? t("zoomOut") : t("zoomIn")}
                         </span>
                         {count > 1 && (
                             <span className="flex gap-6">

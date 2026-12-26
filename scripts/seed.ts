@@ -3,6 +3,7 @@ import { connectDB } from "@/server/lib/db";
 import { ProductModel } from "@/server/modules/products/product.model";
 import { OrderModel } from "@/server/modules/orders/order.model";
 import { BannerModel } from "@/server/modules/banners/banner.model";
+import { BANNER_TRANSLATIONS, PRODUCT_TRANSLATIONS } from "./seed-translations";
 
 // Swatch colors shown on the product page.
 const COLOR_HEX: Record<string, string> = {
@@ -131,7 +132,7 @@ const BANNERS = [
         href: "/products?sale=1",
         priority: 20,
     },
-].map((b) => ({ ...b, isActive: true }));
+].map((b) => ({ ...b, translations: BANNER_TRANSLATIONS[b.title], isActive: true }));
 
 const PRODUCTS = [
     {
@@ -237,6 +238,7 @@ const PRODUCTS = [
 ].map((p) => ({
     ...p,
     ...DETAILS[p.slug],
+    translations: PRODUCT_TRANSLATIONS[p.slug],
     currency: "usd",
     images: [],
     // Products without photos stay hidden; show them in the admin panel once photos exist.

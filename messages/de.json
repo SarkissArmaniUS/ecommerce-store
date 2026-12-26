@@ -22,7 +22,8 @@
   "Home": {
     "defaultTitle": "Zurückhaltende Kleidung und Schmuck, gemacht für die Ewigkeit.",
     "defaultText": "Schneiderkunst, Strick und feiner Schmuck in gedeckten Farben.",
-    "browse": "Kollektion entdecken"
+    "browse": "Kollektion entdecken",
+    "featured": "Ausgewählt"
   },
   "NotFound": {
     "title": "Seite nicht gefunden",
@@ -44,6 +45,108 @@
   },
   "Product": {
     "material": "Material und Zusammensetzung",
-    "color": "Farbe: {color}"
+    "color": "Farbe: {color}",
+    "soldOut": "Ausverkauft",
+    "size": "Größe",
+    "selectSize": "Größe wählen",
+    "addToCart": "In den Warenkorb",
+    "added": "Zum Warenkorb hinzugefügt.",
+    "viewCart": "Warenkorb ansehen",
+    "regularPrice": "Regulärer Preis",
+    "salePrice": "Angebotspreis",
+    "notFoundTitle": "Produkt nicht gefunden",
+    "notFoundText": "Es wurde möglicherweise entfernt oder ist nicht mehr verfügbar.",
+    "backToAll": "Zurück zu allen Produkten",
+    "openFullscreen": "Bild im Vollbild öffnen",
+    "viewOf": "{name}, Ansicht {current} von {count}",
+    "showView": "Ansicht {index} von {count} anzeigen",
+    "viewer": "{name}, Bildbetrachter",
+    "zoomIn": "Bild anklicken, um zu zoomen",
+    "zoomOut": "Bewegen zum Umschauen, klicken zum Verkleinern"
+  },
+  "Catalog": {
+    "title": "Produkte",
+    "categoryNav": "Kategorie",
+    "typeNav": "Art",
+    "all": "Alle",
+    "sale": "Sale",
+    "allTypes": "Alle Arten",
+    "size": "Größe",
+    "color": "Farbe",
+    "count": "{count, plural, one {# Produkt} other {# Produkte}}",
+    "clearFilters": "Größe und Farbe zurücksetzen",
+    "noMatch": "Keine Produkte entsprechen diesen Filtern.",
+    "empty": "Noch keine Produkte."
+  },
+  "Categories": {
+    "clothing": "Kleidung",
+    "jewelry": "Schmuck"
+  },
+  "Types": {
+    "shirts": "Hemden",
+    "trousers": "Hosen",
+    "blazers": "Blazer",
+    "knitwear": "Strickwaren",
+    "coats": "Mäntel",
+    "rings": "Ringe",
+    "earrings": "Ohrringe",
+    "bracelets": "Armbänder",
+    "necklaces": "Halsketten"
+  },
+  "Cart": {
+    "title": "Warenkorb",
+    "empty": "Ihr Warenkorb ist leer.",
+    "continue": "Weiter einkaufen",
+    "pricesChanged": "Einige Preise haben sich geändert, seit Sie diese Artikel hinzugefügt haben:",
+    "unavailable": "Nicht mehr verfügbar: {names}. Bitte entfernen Sie diese vor dem Bezahlen.",
+    "dismiss": "Schließen",
+    "decrease": "Menge von {name} verringern",
+    "increase": "Menge von {name} erhöhen",
+    "remove": "Entfernen",
+    "subtotal": "Zwischensumme",
+    "finalNote": "Der Endpreis wird an der Kasse bestätigt.",
+    "checkout": "Zur Kasse",
+    "redirecting": "Weiterleitung…"
+  },
+  "Errors": {
+    "UNKNOWN_SKU": "Ein Artikel in Ihrem Warenkorb ist nicht mehr verfügbar.",
+    "OUT_OF_STOCK": "Für einen Ihrer Artikel ist nicht genug Bestand vorhanden. Verringern Sie die Menge oder entfernen Sie ihn.",
+    "MIXED_CURRENCY": "Alle Artikel müssen dieselbe Währung haben.",
+    "PAYMENT_UNAVAILABLE": "Die Zahlung ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.",
+    "RATE_LIMITED": "Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut.",
+    "INVALID_CART": "Ihr Warenkorb ist ungültig. Bitte laden Sie die Seite neu.",
+    "SERVER": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "NETWORK": "Netzwerkfehler. Bitte versuchen Sie es erneut."
+  },
+  "Success": {
+    "title": "Vielen Dank",
+    "text": "Wir haben Ihre Bestellung erhalten und warten auf die Zahlungsbestätigung. Das dauert in der Regel nur wenige Sekunden. Sobald die Zahlung bestätigt ist, beginnen wir mit der Vorbereitung Ihrer Bestellung.",
+    "continue": "Weiter einkaufen"
+  },
+  "Colors": {
+    "taupe": "Taupe",
+    "ivory": "Elfenbein",
+    "graphite": "Graphit",
+    "dove-grey": "Taubengrau",
+    "stone": "Stein",
+    "gold": "Gold",
+    "silver": "Silber",
+    "pearl": "Perle",
+    "white-gold": "Weißgold",
+    "black": "Schwarz",
+    "white": "Weiß",
+    "grey": "Grau",
+    "gray": "Grau",
+    "navy": "Marineblau",
+    "beige": "Beige",
+    "brown": "Braun",
+    "cream": "Creme",
+    "camel": "Kamel",
+    "charcoal": "Anthrazit",
+    "olive": "Oliv",
+    "blue": "Blau",
+    "green": "Grün",
+    "red": "Rot",
+    "rose-gold": "Roségold"
   }
 }

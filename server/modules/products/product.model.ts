@@ -24,6 +24,17 @@ const variantSchema = new Schema(
     { _id: false },
 );
 
+// Text per language; a missing value falls back to the English fields of the product.
+const productTextSchema = new Schema(
+    {
+        name: { type: String, trim: true, maxlength: 120 },
+        description: { type: String, trim: true, maxlength: 2000 },
+        composition: { type: String, trim: true, maxlength: 120 },
+        fabricNotes: { type: String, trim: true, maxlength: 600 },
+    },
+    { _id: false },
+);
+
 const saleSchema = new Schema(
     {
         percent: { type: Number, required: true, min: MIN_SALE_PERCENT, max: MAX_SALE_PERCENT, validate: integer },
@@ -43,6 +54,13 @@ const productSchema = new Schema(
         description: { type: String, required: true, trim: true },
         composition: { type: String, trim: true, maxlength: 120 },
         fabricNotes: { type: String, trim: true, maxlength: 600 },
+        translations: {
+            type: new Schema(
+                { fr: productTextSchema, de: productTextSchema, it: productTextSchema },
+                { _id: false },
+            ),
+            required: false,
+        },
         priceCents: { type: Number, required: true, min: 0, validate: integer },
         sale: { type: saleSchema, required: false },
         currency: { type: String, default: "usd", lowercase: true, trim: true },

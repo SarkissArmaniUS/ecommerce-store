@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PriceTag } from "@/components/shop/price-tag";
 import { ProductGallery } from "@/components/shop/product-gallery";
-import { typeLabel } from "@/server/modules/products/product.schema";
 import { SizeSelector } from "@/components/shop/size-selector";
 import { parseLocale } from "@/i18n/locale";
 import {
@@ -25,8 +24,8 @@ export async function generateStaticParams() {
 export async function generateMetadata(
     props: PageProps<"/[locale]/products/[slug]">,
 ): Promise<Metadata> {
-    const { slug } = await props.params;
-    const product = await getProductBySlug(slug);
+    const { slug, locale: rawLocale } = await props.params;
+    const product = await getProductBySlug(slug, parseLocale(rawLocale));
     if (!product) return {};
 
     const description = product.description.slice(0, 160);
@@ -49,7 +48,9 @@ export default async function ProductPage(props: PageProps<"/[locale]/products/[
     const locale = parseLocale(rawLocale);
     setRequestLocale(locale);
     const t = await getTranslations("Product");
-    const product = await getProductBySlug(slug);
+    const tType = await getTranslations("Types");
+    const tCategory = await getTranslations("Categories");
+    const product = await getProductBySlug(slug, locale);
     if (!product) notFound();
 
     const jsonLd = {
@@ -77,7 +78,7 @@ export default async function ProductPage(props: PageProps<"/[locale]/products/[
             <div className="flex flex-col gap-6">
                 <div>
                     <p className="text-sm capitalize text-muted">
-                        {product.type ? typeLabel(product.type) : product.category}
+                        {product.type ? tType(product.type) : tCategory(product.category)}
                     </p>
                     <h1 className="font-display mt-2 text-4xl">{product.name}</h1>
                     <p className="mt-4 text-xl">
