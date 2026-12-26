@@ -58,8 +58,31 @@ export function ProductForm({ action }: Props) {
                 />
             </Field>
 
-            <Field name="color" label="Color / material" error={e.color}>
+            <Field name="composition" label="Composition" error={e.composition} hint='For example "100% virgin wool". Optional.'>
+                <input id="composition" name="composition" defaultValue={v.composition} className={inputClass} />
+            </Field>
+
+            <Field
+                name="fabricNotes"
+                label="Fabric notes"
+                error={e.fabricNotes}
+                hint="What makes the fabric or the piece special. Optional."
+            >
+                <textarea
+                    id="fabricNotes"
+                    name="fabricNotes"
+                    rows={3}
+                    defaultValue={v.fabricNotes}
+                    className={inputClass}
+                />
+            </Field>
+
+            <Field name="color" label="Color name" error={e.color}>
                 <input id="color" name="color" required defaultValue={v.color} className={inputClass} />
+            </Field>
+
+            <Field name="colorHex" label="Color swatch" error={e.colorHex} hint="Hex value like #8b7d6b. Optional: without it the color is shown as text.">
+                <input id="colorHex" name="colorHex" defaultValue={v.colorHex} placeholder="#8b7d6b" className={inputClass} />
             </Field>
 
             <Field

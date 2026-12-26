@@ -1,12 +1,15 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { cartStore } from "@/components/cart/cart-store";
 import type { ProductDTO } from "@/server/modules/products/product.service";
 
 export function SizeSelector({ product }: { product: ProductDTO }) {
+    const t = useTranslations("Product");
     const colors = [...new Set(product.variants.map((v) => v.color))];
+    const hexOf = (c: string) => product.variants.find((v) => v.color === c && v.colorHex)?.colorHex;
     const [color, setColor] = useState(
         () => (product.variants.find((v) => v.inStock) ?? product.variants[0])?.color,
     );
@@ -42,7 +45,7 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
         <div className="flex flex-col gap-6">
             {colors.length > 1 && (
                 <div>
-                    <p className="text-sm">Color: {color}</p>
+                    <p className="text-sm">{t("color", { color: color ?? "" })}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                         {colors.map((c) => (
                             <button
@@ -54,13 +57,21 @@ export function SizeSelector({ product }: { product: ProductDTO }) {
                                     setSku(null);
                                     setAdded(false);
                                 }}
+                                title={c}
+                                aria-label={hexOf(c) ? c : undefined}
                                 className={
-                                    c === color
-                                        ? "border border-foreground px-4 py-2 text-sm"
-                                        : "border border-border px-4 py-2 text-sm text-muted"
+                                    hexOf(c)
+                                        ? `size-8 rounded-full border p-0.5 ${c === color ? "border-foreground" : "border-border"}`
+                                        : c === color
+                                            ? "border border-foreground px-4 py-2 text-sm"
+                                            : "border border-border px-4 py-2 text-sm text-muted"
                                 }
                             >
-                                {c}
+                                {hexOf(c) ? (
+                                    <span className="block size-full rounded-full border border-border/60" style={{ backgroundColor: hexOf(c) }} />
+                                ) : (
+                                    c
+                                )}
                             </button>
                         ))}
                     </div>

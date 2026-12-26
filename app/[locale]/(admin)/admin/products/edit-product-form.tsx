@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { useActionState } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
 import type { AdminProductDetail } from "@/server/modules/products/product.admin";
-import { STOCK_DELTA_PREFIX, type ProductFormState } from "@/server/modules/products/product.schema";
+import { COLOR_HEX_PREFIX, STOCK_DELTA_PREFIX, type ProductFormState } from "@/server/modules/products/product.schema";
 import { Field, TypeSelect, inputClass } from "./product-fields";
 
 type Props = {
@@ -19,6 +19,7 @@ export function EditProductForm({ product, action }: Props) {
     const v = state.values ?? {};
     const e = state.fieldErrors ?? {};
     const edited = Boolean(state.values);
+    const colors = [...new Map(product.variants.map((x) => [x.color, { color: x.color, hex: x.colorHex }])).values()];
 
     return (
         <form action={formAction} className="flex max-w-xl flex-col gap-6">
@@ -62,6 +63,52 @@ export function EditProductForm({ product, action }: Props) {
                     className={inputClass}
                 />
             </Field>
+
+            <Field name="composition" label="Composition" error={e.composition} hint='For example "100% virgin wool". Optional.'>
+                <input
+                    id="composition"
+                    name="composition"
+                    defaultValue={v.composition ?? product.composition}
+                    className={inputClass}
+                />
+            </Field>
+
+            <Field
+                name="fabricNotes"
+                label="Fabric notes"
+                error={e.fabricNotes}
+                hint="What makes the fabric or the piece special. Optional."
+            >
+                <textarea
+                    id="fabricNotes"
+                    name="fabricNotes"
+                    rows={3}
+                    defaultValue={v.fabricNotes ?? product.fabricNotes}
+                    className={inputClass}
+                />
+            </Field>
+
+            <fieldset className="flex flex-col gap-3">
+                <legend className="text-sm">Color swatches</legend>
+                <p className="text-xs text-muted">Hex value like #8b7d6b. Leave empty to show the color as text.</p>
+                {colors.map(({ color, hex }) => (
+                    <label key={color} className="flex items-center justify-between gap-4 text-sm">
+                        <span>{color}</span>
+                        <input
+                            name={`${COLOR_HEX_PREFIX}${color}`}
+                            aria-label={`Swatch for ${color}`}
+                            placeholder="#8b7d6b"
+                            defaultValue={v[`${COLOR_HEX_PREFIX}${color}`] ?? hex}
+                            className="w-32 border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-foreground"
+                        />
+                    </label>
+                ))}
+                {e.colors && (
+                    <p role="alert" className="text-xs text-red-700">
+                        {e.colors}
+                    </p>
+                )}
+            </fieldset>
 
             <Field
                 name="images"

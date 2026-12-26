@@ -18,6 +18,7 @@ const variantSchema = new Schema(
         sku: { type: String, required: true, trim: true },
         color: { type: String, required: true, trim: true },
         size: { type: String, required: true, trim: true },
+        colorHex: { type: String, trim: true, match: /^#[0-9a-f]{6}$/i },
         stock: { type: Number, required: true, min: 0, validate: integer },
     },
     { _id: false },
@@ -40,6 +41,8 @@ const productSchema = new Schema(
         // Optional in the schema so documents created before types existed still load.
         type: { type: String, enum: ALL_PRODUCT_TYPES, index: true },
         description: { type: String, required: true, trim: true },
+        composition: { type: String, trim: true, maxlength: 120 },
+        fabricNotes: { type: String, trim: true, maxlength: 600 },
         priceCents: { type: Number, required: true, min: 0, validate: integer },
         sale: { type: saleSchema, required: false },
         currency: { type: String, default: "usd", lowercase: true, trim: true },

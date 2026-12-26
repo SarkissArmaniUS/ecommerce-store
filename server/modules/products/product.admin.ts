@@ -45,6 +45,8 @@ export type AdminProductDetail = {
     category: Category;
     type?: ProductType;
     description: string;
+    composition: string;
+    fabricNotes: string;
     priceCents: number;
     currency: string;
     images: string[];
@@ -52,7 +54,7 @@ export type AdminProductDetail = {
     salePercent: string;
     saleStarts: string;
     saleEnds: string;
-    variants: { sku: string; color: string; size: string; stock: number }[];
+    variants: { sku: string; color: string; colorHex: string; size: string; stock: number }[];
 };
 
 function isDuplicateKey(err: unknown): boolean {
@@ -101,6 +103,8 @@ export async function getProductForEdit(id: string): Promise<AdminProductDetail 
         category: p.category as Category,
         type: isProductType(p.type) ? p.type : undefined,
         description: p.description,
+        composition: p.composition ?? "",
+        fabricNotes: p.fabricNotes ?? "",
         priceCents: p.priceCents,
         currency: p.currency,
         images: p.images,
@@ -108,7 +112,13 @@ export async function getProductForEdit(id: string): Promise<AdminProductDetail 
         salePercent: p.sale ? String(p.sale.percent) : "",
         saleStarts: dayString(p.sale?.startsAt),
         saleEnds: dayString(p.sale?.endsAt, true),
-        variants: p.variants.map((v) => ({ sku: v.sku, color: v.color, size: v.size, stock: v.stock })),
+        variants: p.variants.map((v) => ({
+            sku: v.sku,
+            color: v.color,
+            colorHex: v.colorHex ?? "",
+            size: v.size,
+            stock: v.stock,
+        })),
     };
 }
 
@@ -116,6 +126,7 @@ export async function createProduct(input: CreateProductInput): Promise<void> {
     const variants = input.sizes.map((size) => ({
         sku: makeSku(input.slug, input.color, size),
         color: input.color,
+        ...(input.colorHex ? { colorHex: input.colorHex } : {}),
         size,
         stock: input.stock,
     }));
@@ -131,6 +142,8 @@ export async function createProduct(input: CreateProductInput): Promise<void> {
             category: input.category,
             type: input.type,
             description: input.description,
+            composition: input.composition,
+            fabricNotes: input.fabricNotes,
             priceCents: input.priceCents,
             currency: "usd",
             images: input.images,
@@ -159,6 +172,8 @@ export async function updateProduct(input: EditProductInput): Promise<void> {
                     category: input.category,
                     type: input.type,
                     description: input.description,
+                    composition: input.composition,
+                    fabricNotes: input.fabricNotes,
                     priceCents: input.priceCents,
                     images: input.images,
                     isActive: input.isActive,
@@ -168,6 +183,14 @@ export async function updateProduct(input: EditProductInput): Promise<void> {
         );
         if (result.matchedCount !== 1) {
             throw new ProductAdminError("NOT_FOUND", "Product not found.");
+        }
+
+        for (const [color, hex] of Object.entries(input.colorHexes)) {
+            await ProductModel.updateOne(
+                { _id: input.id },
+                hex ? { $set: { "variants.$[v].colorHex": hex } } : { $unset: { "variants.$[v].colorHex": "" } },
+                { session, arrayFilters: [{ "v.color": color }] },
+            );
         }
 
         for (const [sku, delta] of Object.entries(input.stockChanges)) {

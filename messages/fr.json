@@ -41,5 +41,9 @@
     "fr": "Français",
     "de": "Deutsch",
     "it": "Italiano"
+  },
+  "Product": {
+    "material": "Matière et composition",
+    "color": "Couleur : {color}"
   }
 }
