@@ -10,6 +10,8 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts",
+    "seed:clear": "npm run seed:demo -- --clear",
     "set-images": "tsx --env-file=.env.local scripts/set-images.ts",
     "make-admin": "tsx --env-file=.env.local scripts/make-admin.ts",
     "stripe:listen": "stripe listen --project-name atelier --events checkout.session.completed,checkout.session.expired --forward-to localhost:3000/api/webhooks/stripe",

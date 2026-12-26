@@ -42,3 +42,70 @@ body {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+/* Intro splash: the emblem opens from the center, the name appears left to right, then the screen lifts. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  animation: splash-out 0.9s cubic-bezier(0.76, 0, 0.24, 1) 3.1s forwards;
+}
+
+.splash-emblem {
+  opacity: 0;
+  clip-path: inset(0 50% 0 50%);
+  transform: scale(0.96);
+  animation: splash-emblem 1.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+}
+
+.splash-name {
+  padding-left: 0.55em;
+  opacity: 0;
+  mask-image: linear-gradient(to right, #000 33.3%, transparent 66.6%);
+  -webkit-mask-image: linear-gradient(to right, #000 33.3%, transparent 66.6%);
+  mask-size: 300% 100%;
+  -webkit-mask-size: 300% 100%;
+  mask-position: 100% 0;
+  -webkit-mask-position: 100% 0;
+  animation: splash-name 1.5s cubic-bezier(0.4, 0, 0.2, 1) 1.3s forwards;
+}
+
+html[data-splash="off"] .splash {
+  display: none;
+}
+
+@keyframes splash-emblem {
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-name {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    mask-position: 0% 0;
+    -webkit-mask-position: 0% 0;
+  }
+}
+
+@keyframes splash-out {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+}
