@@ -7,6 +7,25 @@ A full-stack e-commerce store for a fictional clothing and jewelry brand, built 
 
 > Atelier is a fictional brand. It has no connection to any real company, and the product images are AI-generated illustrations.
 
+## Screenshots
+
+Click a thumbnail to open the full-size image.
+
+<table>
+<tr><td align="center" width="33%"><a href="public/ateiler_screenshots/screenshot_1.jpg"><img src="public/ateiler_screenshots/screenshot_1.jpg" alt="Home" width="260"></a><br><sub>Home</sub></td><td align="center" width="33%"><a href="public/ateiler_screenshots/screenshot_2.jpg"><img src="public/ateiler_screenshots/screenshot_2.jpg" alt="Product page" width="260"></a><br><sub>Product page</sub></td><td align="center" width="33%"><a href="public/ateiler_screenshots/screenshot_3.jpg"><img src="public/ateiler_screenshots/screenshot_3.jpg" alt="Cart" width="260"></a><br><sub>Cart</sub></td></tr>
+<tr><td align="center" width="33%"><a href="public/ateiler_screenshots/screenshot_4.jpg"><img src="public/ateiler_screenshots/screenshot_4.jpg" alt="Stripe Checkout" width="260"></a><br><sub>Stripe Checkout</sub></td><td align="center" width="33%"><a href="public/ateiler_screenshots/screenshot_5.jpg"><img src="public/ateiler_screenshots/screenshot_5.jpg" alt="Order confirmation" width="260"></a><br><sub>Order confirmation</sub></td><td align="center" width="33%"><a href="public/ateiler_screenshots/screenshot_6.jpg"><img src="public/ateiler_screenshots/screenshot_6.jpg" alt="Checkout (test mode)" width="260"></a><br><sub>Checkout (test mode)</sub></td></tr>
+</table>
+
+<details>
+<summary>Admin panel</summary>
+
+<table>
+<tr><td align="center" width="33%"><a href="public/ateiler_screenshots/admin/admin_screenshot_1.jpg"><img src="public/ateiler_screenshots/admin/admin_screenshot_1.jpg" alt="Overview" width="260"></a><br><sub>Overview</sub></td><td align="center" width="33%"><a href="public/ateiler_screenshots/admin/admin_screenshot_2.jpg"><img src="public/ateiler_screenshots/admin/admin_screenshot_2.jpg" alt="Orders" width="260"></a><br><sub>Orders</sub></td><td align="center" width="33%"><a href="public/ateiler_screenshots/admin/admin_screenshot_3.jpg"><img src="public/ateiler_screenshots/admin/admin_screenshot_3.jpg" alt="Products" width="260"></a><br><sub>Products</sub></td></tr>
+<tr><td align="center" width="33%"><a href="public/ateiler_screenshots/admin/admin_screenshot_4.jpg"><img src="public/ateiler_screenshots/admin/admin_screenshot_4.jpg" alt="Banners" width="260"></a><br><sub>Banners</sub></td></tr>
+</table>
+
+</details>
+
 ## Features
 
 **Storefront**
